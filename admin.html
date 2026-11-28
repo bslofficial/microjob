@@ -14,8 +14,14 @@
 </head>
 <body>
 
-    <!-- 🔒 লগইন ফর্ম সেকশন -->
-    <div id="admin-login-card" class="min-h-screen flex items-center justify-center p-4">
+    <!-- 🔒 অ্যাডমিন যাচাইকরণ লোডার (সাধারণ ইউজার যাতে ড্যাশবোর্ড না দেখে) -->
+    <div id="admin-guard-loader" class="min-h-screen flex flex-col items-center justify-center p-4 text-center">
+        <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+        <p class="text-xs text-gray-400">অ্যাডমিন অনুমোদন যাচাই করা হচ্ছে...</p>
+    </div>
+
+    <!-- 🔒 লগইন ফর্ম সেকশন (শুধুমাত্র অ-লগইনকৃত বা অ্যাডমিন লগইনের জন্য) -->
+    <div id="admin-login-card" class="min-h-screen flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 p-8 rounded-[2rem] border border-slate-800 w-full max-w-sm shadow-2xl space-y-6">
             <div class="text-center">
                 <div class="w-16 h-16 bg-blue-500/10 text-blue-500 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-blue-500/20">
@@ -28,6 +34,9 @@
                 <input id="auth-email" type="email" placeholder="অ্যাডমিন জিমেইল" class="w-full p-4 bg-slate-800/50 rounded-2xl border border-slate-700 outline-none text-sm text-white focus:border-blue-500 transition">
                 <input id="auth-password" type="password" placeholder="পাসওয়ার্ড" class="w-full p-4 bg-slate-800/50 rounded-2xl border border-slate-700 outline-none text-sm text-white focus:border-blue-500 transition">
                 <button id="admin-login-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold text-sm active:scale-95 transition shadow-lg shadow-blue-600/20">লগইন করুন</button>
+            </div>
+            <div class="text-center">
+                <a href="index.html" class="text-xs text-blue-400 hover:underline">হোম পেজে ফিরে যান</a>
             </div>
         </div>
     </div>
@@ -92,19 +101,16 @@
             <section id="tab-jobs" class="tab-content hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <h2 class="text-2xl font-bold">জবস ম্যানেজমেন্ট প্যানেল</h2>
-                    <!-- ফিল্টার সাব-মেনু -->
                     <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex text-xs font-semibold">
                         <button onclick="toggleJobView('pending')" id="btn-view-pending" class="px-4 py-2 bg-blue-600 text-white rounded-lg transition">পেন্ডিং রিকোয়েস্ট</button>
                         <button onclick="toggleJobView('active')" id="btn-view-active" class="px-4 py-2 text-gray-400 hover:text-white rounded-lg transition">পাবলিশড/লাইভ জবস</button>
                     </div>
                 </div>
 
-                <!-- পেন্ডিং লিস্ট কন্টেইনার -->
                 <div id="admin-job-list-pending" class="grid gap-4 max-w-3xl">
                     <p class="text-gray-500 text-sm">লোড হচ্ছে...</p>
                 </div>
 
-                <!-- পাবলিশড/লাইভ লিস্ট কন্টেইনার (ডিফল্ট হিডেন) -->
                 <div id="admin-job-list-active" class="grid gap-4 max-w-3xl hidden">
                     <p class="text-gray-500 text-sm">লোড হচ্ছে...</p>
                 </div>
@@ -124,9 +130,7 @@
                                     <th class="p-4 text-center">অ্যাকশন</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-user-list">
-                                <!-- ডাইনামিক ডাটা ঢুকবে -->
-                            </tbody>
+                            <tbody id="admin-user-list"></tbody>
                         </table>
                     </div>
                 </div>
@@ -135,17 +139,13 @@
             <!-- 💵 TAB 4: WITHDRAW REQUESTS -->
             <section id="tab-withdraws" class="tab-content hidden space-y-6">
                 <h2 class="text-2xl font-bold">টাকা তোলার (Withdraw) রিকোয়েস্ট</h2>
-                <div id="admin-withdraw-list" class="grid gap-4 max-w-3xl">
-                    <!-- ডাইনামিক ডাটা ঢুকবে -->
-                </div>
+                <div id="admin-withdraw-list" class="grid gap-4 max-w-3xl"></div>
             </section>
 
             <!-- 🏦 TAB 5: DEPOSIT REQUESTS -->
             <section id="tab-deposits" class="tab-content hidden space-y-6">
                 <h2 class="text-2xl font-bold">টাকা জমার (Deposit) রিকোয়েস্ট</h2>
-                <div id="admin-deposit-list" class="grid gap-4 max-w-3xl">
-                    <!-- ডাইনামিক ডাটা ঢুকবে -->
-                </div>
+                <div id="admin-deposit-list" class="grid gap-4 max-w-3xl"></div>
             </section>
 
         </main>
@@ -157,7 +157,6 @@
         import { getFirestore, doc, collection, onSnapshot, updateDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged, signOut, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // ফায়ারবেস কনফিগারেশন
         const firebaseConfig = {
             apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
             authDomain: "microjobs-b9d90.firebaseapp.com",
@@ -171,42 +170,67 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        // অ্যাডমিন ক্রেডেনশিয়াল
-        const ADMIN_EMAIL = "mddulalhosen0@gmail.com";
-        const ADMIN_PASSWORD = "@#MdDulal596@#";
+        // অনুমোদিত অ্যাডমিন ইমেইল তালিকা (ছোট হাতের অক্ষরে)
+        const ALLOWED_ADMIN_EMAILS = [
+            "mddulalhosen0@gmail.com"
+        ];
+
+        let dashboardInitialized = false;
+
+        function redirectToHome() {
+            window.location.replace("index.html");
+        }
+
+        async function checkIfAdmin(user) {
+            if (!user) return false;
+            const emailLower = (user.email || "").toLowerCase();
+            if (ALLOWED_ADMIN_EMAILS.includes(emailLower)) {
+                return true;
+            }
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                return snap.exists() && snap.data().role === "admin";
+            } catch (e) {
+                return false;
+            }
+        }
 
         // লগআউট প্রসেস
         window.adminLogout = () => {
             signOut(auth).then(() => {
-                document.getElementById('admin-dashboard').classList.add('hidden');
-                document.getElementById('admin-login-card').classList.remove('hidden');
+                window.location.replace("login.html");
             });
         };
 
-        // লগইন ইভেন্ট হ্যান্ডলার
+        // লগইন ইভেন্ট হ্যান্ডলার (পাসওয়ার্ড কোডে না রেখে সরাসরি Firebase Auth দিয়ে যাচাই)
         document.getElementById('admin-login-btn').onclick = async () => {
             const inputEmail = document.getElementById('auth-email').value.trim();
             const inputPass = document.getElementById('auth-password').value;
 
-            if(!inputEmail || !inputPass) return alert("সবগুলো ঘর পূরণ করুন!");
+            if (!inputEmail || !inputPass) return alert("সবগুলো ঘর পূরণ করুন!");
 
-            if (inputEmail === ADMIN_EMAIL && inputPass === ADMIN_PASSWORD) {
-                try {
-                    const userCredential = await signInWithEmailAndPassword(auth, inputEmail, inputPass);
-                    showDashboard(userCredential.user.email);
-                } catch (error) {
-                    alert("ফায়ারবেস অথেনটিকেশন ব্যর্থ হয়েছে!");
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, inputEmail, inputPass);
+                const authorized = await checkIfAdmin(userCredential.user);
+                if (!authorized) {
+                    redirectToHome();
                 }
-            } else {
-                alert("ভুল জিমেইল বা পাসওয়ার্ড!");
+            } catch (error) {
+                alert("ভুল জিমেইল বা পাসওয়ার্ড অথবা লগইন ব্যর্থ হয়েছে!");
             }
         };
 
-        // স্টেট অবজারভার
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email === ADMIN_EMAIL) {
+        // স্টেট অবজারভার: সাধারণ ইউজার হলে সরাসরি index.html-এ রিডাইরেক্ট করবে
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const authorized = await checkIfAdmin(user);
+                if (!authorized) {
+                    redirectToHome();
+                    return;
+                }
                 showDashboard(user.email);
             } else {
+                document.getElementById('admin-guard-loader').classList.add('hidden');
                 document.getElementById('admin-dashboard').classList.add('hidden');
                 document.getElementById('admin-login-card').classList.remove('hidden');
             }
@@ -215,19 +239,20 @@
         // ড্যাশবোর্ড ইনিশিয়ালাইজেশন
         function showDashboard(email) {
             document.getElementById('admin-email').innerText = email;
+            document.getElementById('admin-guard-loader').classList.add('hidden');
             document.getElementById('admin-login-card').classList.add('hidden');
             document.getElementById('admin-dashboard').classList.remove('hidden');
+
+            if (dashboardInitialized) return;
+            dashboardInitialized = true;
             
             syncRealtimeStats();
-            loadAllJobsData(); // সব জব লোড করার রিয়েলটাইম ফাংশন
+            loadAllJobsData();
             loadUsersManager();
             loadWithdrawRequests();
             loadDepositRequests();
         }
 
-        // ==========================================
-        // 📊 সিস্টেম ১: কাউন্টার স্ট্যাটস রিয়েল-টাইম সিঙ্ক
-        // ==========================================
         function syncRealtimeStats() {
             onSnapshot(collection(db, "users"), snap => document.getElementById('stat-users').innerText = snap.size);
             onSnapshot(collection(db, "jobs"), snap => {
@@ -244,9 +269,6 @@
             });
         }
 
-        // ==========================================
-        // 📝 সিস্টেম ২: জবস রিয়েল-টাইম লোড ও এডিট/ডিলিট অপশন
-        // ==========================================
         function loadAllJobsData() {
             onSnapshot(collection(db, "jobs"), (snap) => {
                 const pendingContainer = document.getElementById('admin-job-list-pending');
@@ -262,7 +284,6 @@
                     const job = d.data();
                     const jobId = d.id;
 
-                    // ১. পেন্ডিং জব ডাটা রেন্ডারিং
                     if (job.status === "pending") {
                         hasPending = true;
                         pendingContainer.innerHTML += `
@@ -287,7 +308,6 @@
                             </div>`;
                     }
 
-                    // ২. একটিভ/লাইভ জব ডাটা রেন্ডারিং (Edit & Delete বাটন সহ)
                     if (job.status === "active") {
                         hasActive = true;
                         activeContainer.innerHTML += `
@@ -330,7 +350,6 @@
             }
         };
 
-        // 🛠️ ৩. লাইভ জব এডিট সিস্টেম
         window.editPublishedJob = async (id, currentLimit, currentBudget, currentTotal) => {
             const newLimit = prompt(`নতুন কর্মী সংখ্যা ইনপুট দিন (বর্তমান: ${currentLimit})`, currentLimit);
             if (newLimit === null || isNaN(newLimit)) return;
@@ -338,7 +357,6 @@
             const newBudget = prompt(`প্রতি কাজের বাজেট ইনপুট দিন (বর্তমান: ৳${currentBudget})`, currentBudget);
             if (newBudget === null || isNaN(newBudget)) return;
 
-            // নতুন টোটাল কস্ট হিসাব করা
             const newTotalCost = Number(newLimit) * Number(newBudget);
 
             if (confirm(`নতুন মোট খরচ হবে ৳${newTotalCost}। আপনি কি আপডেট করতে নিশ্চিত?`)) {
@@ -355,7 +373,6 @@
             }
         };
 
-        // 🗑️ ৪. লাইভ জব ফায়ারবেস থেকে সরাসরি ডিলিট সিস্টেম
         window.deletePublishedJob = async (id) => {
             if (confirm("আপনি কি নিশ্চিত এই জবটি সম্পূর্ণভাবে ডাটাবেজ থেকে ডিলিট করতে চান? (এটি আর ফিরিয়ে আনা যাবে না)")) {
                 try {
@@ -367,7 +384,6 @@
             }
         };
 
-        // ফিল্টার বোতাম টগল লজিক (Pending vs Active)
         window.toggleJobView = (type) => {
             const pBtn = document.getElementById('btn-view-pending');
             const aBtn = document.getElementById('btn-view-active');
@@ -387,9 +403,6 @@
             }
         };
 
-        // ==========================================
-        // 👥 সিস্টেম ৩: ইউজার কন্ট্রোল প্যানেল (ব্যালেন্স ও স্ট্যাটাস)
-        // ==========================================
         function loadUsersManager() {
             onSnapshot(collection(db, "users"), snap => {
                 const tbody = document.getElementById('admin-user-list');
@@ -432,9 +445,6 @@
             }
         };
 
-        // ==========================================
-        // 💵 সিস্টেম ৪: উইথড্রয়াল প্রসেসিং সিস্টেম
-        // ==========================================
         function loadWithdrawRequests() {
             onSnapshot(collection(db, "withdraws"), snap => {
                 const container = document.getElementById('admin-withdraw-list');
@@ -477,9 +487,6 @@
             }
         };
 
-        // ==========================================
-        // 🏦 সিস্টেম ৫: ডিপোজিট ভেরিফিকেশন সিস্টেম
-        // ==========================================
         function loadDepositRequests() {
             onSnapshot(collection(db, "deposits"), snap => {
                 const container = document.getElementById('admin-deposit-list');
@@ -523,7 +530,6 @@
             }
         };
 
-        // ট্যাব পরিবর্তনের জন্য ন্যাভিগেশন লজিক
         window.switchTab = (tabId, btn) => {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.sidebar-btn').forEach(el => el.classList.remove('active'));
