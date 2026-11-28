@@ -272,7 +272,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, onSnapshot, collection, query, orderBy, limit, getDoc, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -292,6 +292,8 @@
         let currentUserName = "User"; 
         let selectedCategory = "all"; 
         let allJobsData = []; 
+        let completedJobIds = new Set();
+        let activeJobLocks = new Set();
         let isBanHandling = false;
 
         function generateShortReferCode() {
@@ -319,7 +321,49 @@
             if(tab === 'leaderboard') loadLeaderboard();
         };
 
+        // ইউজারের সম্পন্ন করা কাজগুলো রিয়েলটাইম ট্র্যাক করা
+        const listenToUserCompletions = (uid) => {
+            const q = query(collection(db, "job_completions"), where("uid", "==", uid));
+            onSnapshot(q, (snap) => {
+                completedJobIds = new Set();
+                snap.forEach(d => {
+                    const data = d.data();
+                    if (data.jobId) completedJobIds.add(data.jobId);
+                });
+                renderJobs();
+            });
+        };
+
         window.completeJob = async function(id, budget, url, duration) {
+            if (!auth.currentUser) {
+                return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
+            }
+
+            if (completedJobIds.has(id) || activeJobLocks.has(id)) {
+                return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন অথবা কাজটি চলছে।', 'info');
+            }
+
+            const completionRef = doc(db, "job_completions", `${auth.currentUser.uid}_${id}`);
+            const existingCompletion = await getDoc(completionRef);
+            if (existingCompletion.exists()) {
+                completedJobIds.add(id);
+                renderJobs();
+                return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন।', 'info');
+            }
+
+            const jobRef = doc(db, "jobs", id);
+            const jobSnap = await getDoc(jobRef);
+            if (!jobSnap.exists()) {
+                return Swal.fire('পাওয়া যায়নি', 'এই কাজটি আর বিদ্যমান নেই।', 'warning');
+            }
+            const jobData = jobSnap.data();
+            const workersLimit = Number(jobData.workersLimit) || 0;
+            const completedCount = Number(jobData.completedCount) || 0;
+            if (jobData.status !== "active" || (workersLimit > 0 && completedCount >= workersLimit)) {
+                return Swal.fire('শেষ হয়ে গেছে', 'এই কাজের নির্ধারিত কর্মী সীমা পূর্ণ হয়ে গেছে।', 'warning');
+            }
+
+            activeJobLocks.add(id);
             window.open(url, '_blank');
             let timeLeft = Number(duration) || 60;
             
@@ -342,7 +386,7 @@
 
                 if (timeLeft <= 0) {
                     clearInterval(interval);
-                    document.body.removeChild(timerDiv);
+                    if (timerDiv.parentNode) document.body.removeChild(timerDiv);
                     
                     setTimeout(async () => {
                         Swal.fire({
@@ -354,19 +398,59 @@
                             cancelButtonText: 'Cancel',
                             confirmButtonColor: '#2563eb'
                         }).then(async (result) => {
-                            if (result.isConfirmed) {
-                                window.open("https://researchingsweatexit.com/vq4wb5k1?key=3a579a2dab4759e7852063686eabf410", "_blank");
+                            try {
+                                if (result.isConfirmed) {
+                                    window.open("https://researchingsweatexit.com/vq4wb5k1?key=3a579a2dab4759e7852063686eabf410", "_blank");
 
-                                try {
                                     if (!auth.currentUser) return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
+
+                                    const doubleCheck = await getDoc(completionRef);
+                                    if (doubleCheck.exists()) {
+                                        completedJobIds.add(id);
+                                        renderJobs();
+                                        return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন।', 'info');
+                                    }
+
+                                    const latestJobSnap = await getDoc(jobRef);
+                                    if (!latestJobSnap.exists()) {
+                                        return Swal.fire('পাওয়া যায়নি', 'এই কাজটি আর পাওয়া যাচ্ছে না।', 'warning');
+                                    }
+                                    const latestJob = latestJobSnap.data();
+                                    const latestLimit = Number(latestJob.workersLimit) || 0;
+                                    const latestCompleted = Number(latestJob.completedCount) || 0;
+                                    if (latestJob.status !== "active" || (latestLimit > 0 && latestCompleted >= latestLimit)) {
+                                        return Swal.fire('শেষ হয়ে গেছে', 'এই কাজের কোটা পূর্ণ হয়ে গেছে।', 'warning');
+                                    }
+
                                     const userRef = doc(db, "users", auth.currentUser.uid);
                                     const userSnap = await getDoc(userRef);
+                                    if (userSnap.exists() && userSnap.data().status === 'banned') {
+                                        return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error');
+                                    }
+
+                                    await setDoc(completionRef, {
+                                        uid: auth.currentUser.uid,
+                                        email: auth.currentUser.email,
+                                        jobId: id,
+                                        reward: Number(budget),
+                                        completedAt: serverTimestamp()
+                                    });
+
                                     if (userSnap.exists()) {
-                                        if (userSnap.data().status === 'banned') return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error');
                                         await updateDoc(userRef, { balance: increment(Number(budget)) });
                                     } else {
                                         await setDoc(userRef, { name: currentUserName, email: auth.currentUser.email, balance: Number(budget), isActive: false });
                                     }
+
+                                    const nextCompletedCount = latestCompleted + 1;
+                                    const jobUpdatePayload = { completedCount: increment(1) };
+                                    if (latestLimit > 0 && nextCompletedCount >= latestLimit) {
+                                        jobUpdatePayload.status = "completed";
+                                    }
+                                    await updateDoc(jobRef, jobUpdatePayload);
+
+                                    completedJobIds.add(id);
+                                    renderJobs();
                                     
                                     Swal.fire({
                                         title: 'MicroJobsBD',
@@ -379,9 +463,11 @@
                                             window.open("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb", "_blank");
                                         }
                                     });
-                                } catch(e) { 
-                                    Swal.fire('Error', 'ব্যালেন্স যোগ করা যায়নি।', 'error'); 
                                 }
+                            } catch(e) { 
+                                Swal.fire('Error', 'ব্যালেন্স যোগ করা যায়নি।', 'error'); 
+                            } finally {
+                                activeJobLocks.delete(id);
                             }
                         });
                     }, 500);
@@ -480,6 +566,7 @@
                     }
                 });
 
+                listenToUserCompletions(user.uid);
                 listenToJobs();
 
                 document.getElementById('submit-job-btn').onclick = async () => {
@@ -519,6 +606,7 @@
                                     category: category, 
                                     url: url,
                                     workersLimit: workers,
+                                    completedCount: 0,
                                     budget: budget,
                                     duration: duration,
                                     totalCost: totalCost,
@@ -601,14 +689,21 @@
             const container = document.getElementById('job-list');
             container.innerHTML = "";
             
-            let filteredJobs = allJobsData.filter(job => job.status === "active");
+            let filteredJobs = allJobsData.filter(job => {
+                const isActive = job.status === "active";
+                const notCompletedByUser = !completedJobIds.has(job.id);
+                const limit = Number(job.workersLimit) || 0;
+                const doneCount = Number(job.completedCount) || 0;
+                const hasQuota = limit === 0 || doneCount < limit;
+                return isActive && notCompletedByUser && hasQuota;
+            });
             
             if (selectedCategory !== "all") {
                 filteredJobs = filteredJobs.filter(job => job.category === selectedCategory);
             }
 
             if(filteredJobs.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">এই ক্যাটাগরিতে বর্তমানে কোনো কাজ নেই।</p>`;
+                container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">এই ক্যাটাগরিতে বর্তমানে কোনো নতুন কাজ নেই।</p>`;
                 return;
             }
 
