@@ -17,8 +17,27 @@
         #side-menu { transition: transform 0.3s ease-in-out; }
         .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 2rem !important; }
         
-        .ad-container { display: flex; justify-content: center; align-items: center; max-width: 100%; overflow: hidden; margin: 12px 0; }
-        .ad-container iframe { max-width: 100%; height: auto; }
+        /* ব্যানার অ্যাড বক্সের বাড়তি খালি জায়গা ও ওভারফ্লো ফিক্স */
+        .ad-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            min-height: 54px;
+            max-height: 76px;
+            overflow: hidden;
+            margin: 8px 0;
+            padding: 4px;
+            box-sizing: border-box;
+        }
+        .ad-container iframe {
+            max-width: 100% !important;
+            max-height: 64px !important;
+            width: auto !important;
+            height: auto !important;
+            display: block;
+        }
         
         /* ক্যাটাগরি স্ক্রোলবার হাইড করার স্টাইল */
         .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -75,8 +94,8 @@
 
     <main class="max-w-md mx-auto p-4 mt-2">
         
-        <div id="home-tab" class="tab-content active space-y-5">
-            <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+        <div id="home-tab" class="tab-content active space-y-4">
+            <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-7 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden">
                 <div class="relative z-10">
                     <p class="opacity-80 text-xs font-bold uppercase tracking-widest">ব্যালেন্স</p>
                     <h2 class="text-5xl font-extrabold mt-2 tracking-tighter">৳<span id="balance">0.00</span></h2>
@@ -84,7 +103,8 @@
                 <div class="absolute -right-4 -bottom-4 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
             </div>
 
-            <div class="ad-container rounded-2xl shadow-sm bg-white p-2 border border-gray-100">
+            <!-- হোম পেজ ব্যানার অ্যাড -->
+            <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100">
                 <script>
                     atOptions = {
                         'key' : '61a6dd9464e05093404bdc74b6f80ff1',
@@ -206,7 +226,8 @@
                 <i class="fas fa-sign-out-alt"></i> লগআউট
             </button>
 
-            <div class="ad-container rounded-2xl shadow-sm bg-white p-2 border border-gray-100 mt-4">
+            <!-- প্রোফাইল পেজ ব্যানার অ্যাড -->
+            <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100 mt-4">
                 <script>
                     atOptions = {
                         'key' : '61a6dd9464e05093404bdc74b6f80ff1',
@@ -406,7 +427,6 @@
                     if(s.exists()){
                         const d = s.data();
 
-                        // 🚫 ব্যানড ইউজার ব্লক করার লজিক
                         if (d.status === 'banned') {
                             if (isBanHandling) return;
                             isBanHandling = true;
@@ -523,7 +543,6 @@
                     });
                 };
 
-                // Deposit Logic
                 document.getElementById('deposit-btn').onclick = async () => {
                     const amount = Number(document.getElementById('d-amount').value);
                     const trxId = document.getElementById('d-trx').value;
@@ -543,7 +562,6 @@
                     } catch (e) { Swal.fire('Error', 'রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।', 'error'); }
                 };
 
-                // Withdraw Logic
                 document.getElementById('withdraw-btn').onclick = async () => {
                     const amount = Number(document.getElementById('w-amount').value);
                     const number = document.getElementById('w-number').value;
