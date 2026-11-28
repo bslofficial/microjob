@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>MicroJobs BD</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
-        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
         .active-tab { color: #2563eb !important; font-weight: bold; }
         .tab-content { display: none; animation: fadeIn 0.3s ease; }
         .tab-content.active { display: block; }
@@ -275,6 +276,26 @@
         import { getFirestore, doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
+        // Telegram Mini App SDK ইনিশিয়ালাইজেশন
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            try {
+                tg.setHeaderColor('#2563eb');
+                tg.setBackgroundColor('#f8fafc');
+            } catch (e) {}
+        }
+
+        function openExternalLink(url) {
+            if (!url) return;
+            if (tg && typeof tg.openLink === "function") {
+                tg.openLink(url);
+            } else {
+                window.open(url, "_blank");
+            }
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
             authDomain: "microjobs-b9d90.firebaseapp.com",
@@ -318,10 +339,10 @@
             document.getElementById(tab + '-tab')?.classList.add('active');
             document.querySelectorAll('nav button').forEach(el => el.classList.replace('active-tab', 'text-gray-400'));
             document.getElementById('btn-' + tab)?.classList.replace('text-gray-400', 'active-tab');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             if(tab === 'leaderboard') loadLeaderboard();
         };
 
-        // ইউজারের সম্পন্ন করা কাজগুলো রিয়েলটাইম ট্র্যাক করা
         const listenToUserCompletions = (uid) => {
             const q = query(collection(db, "job_completions"), where("uid", "==", uid));
             onSnapshot(q, (snap) => {
@@ -364,7 +385,7 @@
             }
 
             activeJobLocks.add(id);
-            window.open(url, '_blank');
+            openExternalLink(url);
             let timeLeft = Number(duration) || 60;
             
             const timerDiv = document.createElement('div');
@@ -375,7 +396,7 @@
                         <span id="countdown-number" class="text-xl font-bold text-blue-400">${timeLeft}</span>
                     </div>
                     <h3 class="font-bold text-lg mb-2">কাজ চলছে...</h3>
-                    <p class="text-xs text-gray-400">নতুন ট্যাবে কাজটি সম্পূর্ণ করুন। টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</p>
+                    <p class="text-xs text-gray-400">কাজটি সম্পূর্ণ করুন। টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</p>
                 </div>`;
             document.body.appendChild(timerDiv);
 
@@ -400,7 +421,7 @@
                         }).then(async (result) => {
                             try {
                                 if (result.isConfirmed) {
-                                    window.open("https://researchingsweatexit.com/vq4wb5k1?key=3a579a2dab4759e7852063686eabf410", "_blank");
+                                    openExternalLink("https://researchingsweatexit.com/vq4wb5k1?key=3a579a2dab4759e7852063686eabf410");
 
                                     if (!auth.currentUser) return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
 
@@ -460,7 +481,7 @@
                                         confirmButtonColor: '#2563eb'
                                     }).then((res) => {
                                         if (res.isConfirmed) {
-                                            window.open("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb", "_blank");
+                                            openExternalLink("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb");
                                         }
                                     });
                                 }
@@ -528,7 +549,8 @@
                             return;
                         }
 
-                        currentUserName = d.name || user.displayName || user.email.split('@')[0];
+                        const tgFirstName = tg?.initDataUnsafe?.user?.first_name;
+                        currentUserName = d.name || user.displayName || tgFirstName || user.email.split('@')[0];
                         
                         document.getElementById('menu-user-name').innerText = currentUserName;
                         document.getElementById('prof-name').innerText = currentUserName;
@@ -550,7 +572,8 @@
                             document.getElementById('refer-code-display').innerText = newCode;
                         }
                     } else {
-                        currentUserName = user.displayName || user.email.split('@')[0];
+                        const tgFirstName = tg?.initDataUnsafe?.user?.first_name;
+                        currentUserName = user.displayName || tgFirstName || user.email.split('@')[0];
                         document.getElementById('menu-user-name').innerText = currentUserName;
                         document.getElementById('prof-name').innerText = currentUserName;
 
