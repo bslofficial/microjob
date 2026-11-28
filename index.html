@@ -172,13 +172,13 @@
                 </div>
                 <input id="d-amount" type="number" placeholder="টাকার পরিমাণ" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
                 <input id="d-trx" type="text" placeholder="Transaction ID" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button id="deposit-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold">ডিপোজিট রিকোয়েস্ট পাঠান</button>
+                <button id="deposit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">ডিপোজিট রিকোয়েস্ট পাঠান</button>
             </div>
             <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100">
                 <h2 class="font-bold text-red-600 flex items-center gap-2 mb-4 uppercase text-xs tracking-wider"><i class="fas fa-minus-circle"></i> Withdraw</h2>
                 <input id="w-amount" type="number" placeholder="মিনিমাম ৳৫০০" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
                 <input id="w-number" type="text" placeholder="বিকাশ/নগদ নম্বর" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button id="withdraw-btn" class="w-full bg-red-50 text-white py-4 rounded-2xl font-bold">উইথড্র রিকোয়েস্ট পাঠান</button>
+                <button id="withdraw-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">উইথড্র রিকোয়েস্ট পাঠান</button>
             </div>
         </div>
 
@@ -271,6 +271,7 @@
         let currentUserName = "User"; 
         let selectedCategory = "all"; 
         let allJobsData = []; 
+        let isBanHandling = false;
 
         function generateShortReferCode() {
             const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -340,6 +341,7 @@
                                     const userRef = doc(db, "users", auth.currentUser.uid);
                                     const userSnap = await getDoc(userRef);
                                     if (userSnap.exists()) {
+                                        if (userSnap.data().status === 'banned') return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error');
                                         await updateDoc(userRef, { balance: increment(Number(budget)) });
                                     } else {
                                         await setDoc(userRef, { name: currentUserName, email: auth.currentUser.email, balance: Number(budget), isActive: false });
@@ -403,6 +405,23 @@
                 onSnapshot(doc(db, "users", user.uid), async (s) => {
                     if(s.exists()){
                         const d = s.data();
+
+                        // 🚫 ব্যানড ইউজার ব্লক করার লজিক
+                        if (d.status === 'banned') {
+                            if (isBanHandling) return;
+                            isBanHandling = true;
+                            await signOut(auth);
+                            await Swal.fire({
+                                title: 'অ্যাকাউন্ট স্থগিত',
+                                text: 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে। বিস্তারিত জানতে সাপোর্টে যোগাযোগ করুন।',
+                                icon: 'error',
+                                confirmButtonText: 'OK',
+                                confirmButtonColor: '#dc2626'
+                            });
+                            location.replace("login.html");
+                            return;
+                        }
+
                         currentUserName = d.name || user.displayName || user.email.split('@')[0];
                         
                         document.getElementById('menu-user-name').innerText = currentUserName;
