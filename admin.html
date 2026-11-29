@@ -72,6 +72,9 @@
             <button type="button" data-tab="proofs" onclick="window.switchAdminTab('proofs')" class="tab-btn active-admin-tab px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
                 কাজের প্রুফ
             </button>
+            <button type="button" data-tab="postjob" onclick="window.switchAdminTab('postjob')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                নতুন জব পোস্ট
+            </button>
             <button type="button" data-tab="jobs" onclick="window.switchAdminTab('jobs')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
                 জব অনুমোদন
             </button>
@@ -92,6 +95,51 @@
                     <i class="fas fa-clipboard-check text-blue-600"></i> পেন্ডিং কাজের প্রুফ ও স্ক্রিনশট
                 </h2>
                 <div id="proofs-list" class="space-y-3 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
+
+        <section id="admin-section-postjob" class="admin-section space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i class="fas fa-plus-circle text-blue-600"></i> অ্যাডমিন থেকে সরাসরি জব পোস্ট করুন
+                </h2>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 ml-1">কাজের শিরোনাম (Title)</label>
+                        <input id="adm-j-title" type="text" placeholder="উদা: YouTube Channel Subscribe" class="w-full p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-xs mt-1 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 ml-1">ক্যাটাগরি</label>
+                        <select id="adm-j-category" class="w-full p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-xs mt-1 text-slate-700 font-medium focus:border-blue-500">
+                            <option value="youtube">YouTube Job</option>
+                            <option value="website">Website Visit</option>
+                            <option value="facebook">Facebook Like/Follow</option>
+                            <option value="telegram">Telegram Join</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-bold text-slate-700 ml-1">কাজের লিঙ্ক (URL)</label>
+                        <input id="adm-j-url" type="url" placeholder="https://example.com" class="w-full p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-xs mt-1 focus:border-blue-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-xs font-bold text-slate-700 ml-1">কর্মী সংখ্যা (Limit)</label>
+                            <input id="adm-j-workers" type="number" placeholder="উদা: 100" class="w-full p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-xs mt-1 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-700 ml-1">প্রতি কাজের পুরস্কার (৳)</label>
+                            <input id="adm-j-budget" type="number" step="0.01" placeholder="উদা: 1.50" class="w-full p-3 bg-slate-50 rounded-2xl border border-slate-200 outline-none text-xs mt-1 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <button type="button" id="adm-publish-job-btn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-2xl font-bold text-xs shadow-md shadow-blue-600/20 active:scale-[0.98] transition">
+                        সরাসরি লাইভ জব পোস্ট করুন
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -139,7 +187,7 @@
         import { auth, db, ADMIN_EMAIL } from "./firebaseconfig.js";
         import {
             collection, doc, getDoc, onSnapshot, updateDoc, deleteDoc,
-            increment, serverTimestamp
+            addDoc, increment, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
@@ -626,6 +674,48 @@
 
             document.getElementById("admin-email-label").innerText = user.email || "Admin";
             document.getElementById("admin-main")?.classList.remove("hidden");
+
+            const admPublishBtn = document.getElementById("adm-publish-job-btn");
+            if (admPublishBtn) {
+                admPublishBtn.onclick = async () => {
+                    const title = document.getElementById("adm-j-title")?.value?.trim();
+                    const category = document.getElementById("adm-j-category")?.value || "website";
+                    const url = document.getElementById("adm-j-url")?.value?.trim();
+                    const workersLimit = Number(document.getElementById("adm-j-workers")?.value) || 0;
+                    const budget = Number(document.getElementById("adm-j-budget")?.value) || 0;
+
+                    if (!title || !url || !workersLimit || !budget) {
+                        return Swal.fire("তথ্য অসম্পূর্ণ", "শিরোনাম, লিঙ্ক, কর্মী সংখ্যা এবং পুরস্কার দিন।", "warning");
+                    }
+
+                    try {
+                        await addDoc(collection(db, "jobs"), {
+                            uid: user.uid,
+                            email: user.email,
+                            title,
+                            category,
+                            url,
+                            workersLimit,
+                            completedCount: 0,
+                            budget,
+                            totalCost: 0,
+                            postedByAdmin: true,
+                            status: "active",
+                            createdAt: serverTimestamp(),
+                            approvedAt: serverTimestamp()
+                        });
+
+                        document.getElementById("adm-j-title").value = "";
+                        document.getElementById("adm-j-url").value = "";
+                        document.getElementById("adm-j-workers").value = "";
+                        document.getElementById("adm-j-budget").value = "";
+
+                        Swal.fire("লাইভ হয়েছে!", "নতুন জবটি সরাসরি ইউজারদের জন্য লাইভ করা হয়েছে।", "success");
+                    } catch (e) {
+                        Swal.fire("Error", "জব পোস্ট করতে সমস্যা হয়েছে।", "error");
+                    }
+                };
+            }
 
             if (!listenersStarted) {
                 listenersStarted = true;
