@@ -270,18 +270,10 @@
     </nav>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, getDocs, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { auth, db, BOT_URL, ADMIN_EMAIL, REFERRAL_RATES } from "./firebaseconfig.js";
+        import { doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, getDocs, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // আপনার টেলিগ্রাম বটের @username দিন (@ ছাড়া)
-        const BOT_USERNAME = "MicroJobsBD_bot";
-        const BOT_URL = `https://t.me/${BOT_USERNAME}`;
-
-        // ৬ লেভেল রেফারেল কমিশনের হার (লেভেল ১ থেকে ৬)
-        const REFERRAL_RATES = [0.05, 0.03, 0.02, 0.01, 0.005, 0.005];
-
-        // Telegram Mini App SDK ইনিশিয়ালাইজেশন
         const tg = window.Telegram?.WebApp;
         if (tg) {
             tg.ready();
@@ -332,7 +324,6 @@
             return true;
         }
 
-        // প্রোফাইলে শুধু টেলিগ্রাম নাম দেখানোর হেল্পার ফাংশন
         function getTelegramOnlyName(fallbackEmail = "") {
             const tgUser = tg?.initDataUnsafe?.user;
             if (tgUser) {
@@ -352,19 +343,6 @@
             }
         }
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
-            authDomain: "microjobs-b9d90.firebaseapp.com",
-            projectId: "microjobs-b9d90",
-            storageBucket: "microjobs-b9d90.firebasestorage.app",
-            messagingSenderId: "1006928193385",
-            appId: "1:1006928193385:web:d4b5cc1911abda6ff53ff8"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
         let currentUserBalance = 0;
         let currentUserName = "Telegram User"; 
         let selectedCategory = "all"; 
@@ -382,7 +360,6 @@
             return code;
         }
 
-        // referredBy-তে uid অথবা referCode যেকোনোটি থাকলে আপলাইন ইউজার ডকুমেন্ট খুঁজে বের করা
         async function findUplineUserDoc(refValue) {
             if (!refValue || typeof refValue !== "string") return null;
             const trimmed = refValue.trim();
@@ -403,7 +380,6 @@
             return null;
         }
 
-        // ৬ লেভেল রেফারেল কমিশন বণ্টন ফাংশন
         async function distributeSixLevelReferralCommission(sourceUserUid, baseAmount, mode = "percent") {
             if (!sourceUserUid || Number(baseAmount) <= 0) return;
 
@@ -432,7 +408,7 @@
                             referralEarnings: increment(commission)
                         });
                     } catch (err) {
-                        // Firestore Rules সীমা বা পারমিশনের কারণে কোনো লেভেল আটকালে চেইন চালিয়ে যাওয়া
+                        // কোনো লেভেল আটকালে পরবর্তী লেভেল চেক করা হবে
                     }
                 }
 
@@ -591,7 +567,6 @@
                                         await setDoc(userRef, { name: currentUserName, email: auth.currentUser.email, balance: Number(budget), isActive: false });
                                     }
 
-                                    // ৬ লেভেল রেফারেল কমিশন বণ্টন
                                     await distributeSixLevelReferralCommission(auth.currentUser.uid, Number(budget), "percent");
 
                                     const nextCompletedCount = latestCompleted + 1;
@@ -644,7 +619,6 @@
         document.getElementById('j-workers').addEventListener('input', calculateJobCost);
         document.getElementById('j-budget').addEventListener('input', calculateJobCost);
 
-        // পেজ লোডেই টেলিগ্রাম অ্যাক্সেস চেক
         checkTelegramAccess();
 
         onAuthStateChanged(auth, (user) => {
