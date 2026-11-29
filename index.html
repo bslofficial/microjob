@@ -266,8 +266,8 @@
     </nav>
 
     <script type="module">
-        import { auth, db, BOT_URL, ADMIN_EMAIL, REFERRAL_RATES } from "./firebaseconfig.js";
-        import { doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, getDocs, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { auth, db, BOT_URL, ADMIN_EMAIL } from "./firebaseconfig.js";
+        import { doc, onSnapshot, collection, query, where, orderBy, limit, getDoc, setDoc, updateDoc, addDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         const tg = window.Telegram?.WebApp;
@@ -309,8 +309,7 @@
             if (tgUser) {
                 const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
                 if (fullName) return fullName;
-                if (tgUser.username) return `@${tgUser.username}`;
-                if (tgUser.id) return `TG_${tgUser.id}`;
+                if (tgUser.username) return `@${tgUser.username}`; if (tgUser.id) return `TG_${tgUser.id}`;
             }
             return fallbackEmail ? fallbackEmail.split("@")[0] : "Telegram User";
         }
@@ -356,60 +355,6 @@
                 code += chars.charAt(Math.floor(Math.random() * chars.length));
             }
             return code;
-        }
-
-        async function findUplineUserDoc(refValue) {
-            if (!refValue || typeof refValue !== "string") return null;
-            const trimmed = refValue.trim();
-            if (!trimmed) return null;
-
-            const directSnap = await getDoc(doc(db, "users", trimmed));
-            if (directSnap.exists()) {
-                return { id: directSnap.id, data: directSnap.data() };
-            }
-
-            const q = query(collection(db, "users"), where("referCode", "==", trimmed), limit(1));
-            const querySnap = await getDocs(q);
-            if (!querySnap.empty) {
-                const firstDoc = querySnap.docs[0];
-                return { id: firstDoc.id, data: firstDoc.data() };
-            }
-
-            return null;
-        }
-
-        async function distributeSixLevelReferralCommission(sourceUserUid, baseAmount, mode = "percent") {
-            if (!sourceUserUid || Number(baseAmount) <= 0) return;
-
-            const visitedIds = new Set([sourceUserUid]);
-            const startSnap = await getDoc(doc(db, "users", sourceUserUid));
-            if (!startSnap.exists()) return;
-
-            let nextRefPointer = startSnap.data().referredBy || null;
-
-            for (let level = 0; level < REFERRAL_RATES.length; level++) {
-                if (!nextRefPointer) break;
-
-                const upline = await findUplineUserDoc(nextRefPointer);
-                if (!upline || visitedIds.has(upline.id)) break;
-                visitedIds.add(upline.id);
-
-                const rawCommission = mode === "fixed"
-                    ? Number(REFERRAL_RATES[level])
-                    : Number(baseAmount) * Number(REFERRAL_RATES[level]);
-                const commission = Math.round(rawCommission * 100) / 100;
-
-                if (commission > 0 && upline.data.status !== "banned") {
-                    try {
-                        await updateDoc(doc(db, "users", upline.id), {
-                            balance: increment(commission),
-                            referralEarnings: increment(commission)
-                        });
-                    } catch (err) {}
-                }
-
-                nextRefPointer = upline.data.referredBy || null;
-            }
         }
 
         function closeSideMenu() {
@@ -459,17 +404,17 @@
             if (!job) {
                 return Swal.fire('পাওয়া যায়নি', 'এই কাজটি পাওয়া যাচ্ছে না।', 'warning');
             }
-            window.completeJob(job.id, Number(job.budget) || 0, job.url || "", Number(job.duration) || 60);
+            window.completeJob(job.id, Number(job.budget) || 0, job.url || "", Number(job.duration) || 60, job.title || "কাজ");
         };
 
-        window.completeJob = async function(id, budget, url, duration) {
+        window.completeJob = async function(id, budget, url, duration, jobTitle = "কাজ") {
             if (!checkTelegramAccess()) return;
             if (!auth.currentUser) {
                 return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
             }
 
             if (completedJobIds.has(id) || activeJobLocks.has(id)) {
-                return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন অথবা কাজটি চলছে।', 'info');
+                return Swal.fire('সাবমিট করা হয়েছে', 'আপনি এই কাজের প্রুফ ইতিমধ্যে জমা দিয়েছেন অথবা কাজটি চলছে।', 'info');
             }
 
             const numericBudget = Number(budget) || 0;
@@ -490,145 +435,8 @@
                 </div>`;
             document.body.appendChild(timerDiv);
 
-            const completionRef = doc(db, "job_completions", `${auth.currentUser.uid}_${id}`);
-            const jobRef = doc(db, "jobs", id);
-
-            const interval = setInterval(() => {
-                timeLeft--;
-                const numEl = document.getElementById('countdown-number');
-                if (numEl) numEl.innerText = timeLeft;
-
-                if (timeLeft <= 0) {
-                    clearInterval(interval);
-                    if (timerDiv.parentNode) document.body.removeChild(timerDiv);
-
-                    setTimeout(async () => {
-                        try {
-                            const existingCompletion = await getDoc(completionRef);
-                            if (existingCompletion.exists()) {
-                                completedJobIds.add(id);
-                                renderJobs();
-                                activeJobLocks.delete(id);
-                                return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন।', 'info');
-                            }
-
-                            const jobSnap = await getDoc(jobRef);
-                            if (!jobSnap.exists()) {
-                                activeJobLocks.delete(id);
-                                return Swal.fire('পাওয়া যায়নি', 'এই কাজটি আর বিদ্যমান নেই।', 'warning');
-                            }
-                            const jobData = jobSnap.data();
-                            const workersLimit = Number(jobData.workersLimit) || 0;
-                            const completedCount = Number(jobData.completedCount) || 0;
-                            if (jobData.status !== "active" || (workersLimit > 0 && completedCount >= workersLimit)) {
-                                activeJobLocks.delete(id);
-                                return Swal.fire('শেষ হয়ে গেছে', 'এই কাজের নির্ধারিত কর্মী সীমা পূর্ণ হয়ে গেছে।', 'warning');
-                            }
-
-                            Swal.fire({
-                                title: 'MicroJobsBD',
-                                text: `অভিনন্দন ${currentUserName}! আপনার নির্ধারিত সময় শেষ হয়েছে। ব্যালেন্স যোগ করতে OK দিন।`,
-                                icon: 'question',
-                                showCancelButton: true,
-                                confirmButtonText: 'OK',
-                                cancelButtonText: 'Cancel',
-                                confirmButtonColor: '#2563eb'
-                            }).then(async (result) => {
-                                try {
-                                    if (result.isConfirmed) {
-                                        openExternalLink("https://researchingsweatexit.com/vq4wb5k1?key=3a579a2dab4759e7852063686eabf410");
-
-                                        if (!auth.currentUser) return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
-
-                                        const doubleCheck = await getDoc(completionRef);
-                                        if (doubleCheck.exists()) {
-                                            completedJobIds.add(id);
-                                            renderJobs();
-                                            return Swal.fire('সম্পন্ন হয়েছে', 'আপনি এই কাজটি ইতিমধ্যে সম্পন্ন করেছেন।', 'info');
-                                        }
-
-                                        const latestJobSnap = await getDoc(jobRef);
-                                        if (!latestJobSnap.exists()) {
-                                            return Swal.fire('পাওয়া যায়নি', 'এই কাজটি আর পাওয়া যাচ্ছে না।', 'warning');
-                                        }
-                                        const latestJob = latestJobSnap.data();
-                                        const latestLimit = Number(latestJob.workersLimit) || 0;
-                                        const latestCompleted = Number(latestJob.completedCount) || 0;
-                                        if (latestJob.status !== "active" || (latestLimit > 0 && latestCompleted >= latestLimit)) {
-                                            return Swal.fire('শেষ হয়ে গেছে', 'এই কাজের কোটা পূর্ণ হয়ে গেছে।', 'warning');
-                                        }
-
-                                        const rewardAmount = Number(latestJob.budget) || numericBudget;
-                                        const userRef = doc(db, "users", auth.currentUser.uid);
-                                        const userSnap = await getDoc(userRef);
-                                        if (userSnap.exists() && userSnap.data().status === 'banned') {
-                                            return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error');
-                                        }
-
-                                        await setDoc(completionRef, {
-                                            uid: auth.currentUser.uid,
-                                            email: auth.currentUser.email,
-                                            jobId: id,
-                                            reward: rewardAmount,
-                                            completedAt: serverTimestamp()
-                                        });
-
-                                        if (userSnap.exists()) {
-                                            await updateDoc(userRef, { balance: increment(rewardAmount) });
-                                        } else {
-                                            await setDoc(userRef, { name: currentUserName, email: auth.currentUser.email, balance: rewardAmount, isActive: false });
-                                        }
-
-                                        await distributeSixLevelReferralCommission(auth.currentUser.uid, rewardAmount, "percent");
-
-                                        const nextCompletedCount = latestCompleted + 1;
-                                        const jobUpdatePayload = { completedCount: increment(1) };
-                                        if (latestLimit > 0 && nextCompletedCount >= latestLimit) {
-                                            jobUpdatePayload.status = "completed";
-                                        }
-                                        await updateDoc(jobRef, jobUpdatePayload);
-
-                                        completedJobIds.add(id);
-                                        renderJobs();
-                                        
-                                        Swal.fire({
-                                            title: 'MicroJobsBD',
-                                            text: `৳${rewardAmount} সফলভাবে আপনার অ্যাকাউন্টে যোগ হয়েছে, ${currentUserName}!`,
-                                            icon: 'success',
-                                            confirmButtonText: 'OK',
-                                            confirmButtonColor: '#2563eb'
-                                        }).then((res) => {
-                                            if (res.isConfirmed) {
-                                                openExternalLink("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb");
-                                            }
-                                        });
-                                    }
-                                } catch(e) { 
-                                    Swal.fire('Error', 'ব্যালেন্স যোগ করা যায়নি।', 'error'); 
-                                } finally {
-                                    activeJobLocks.delete(id);
-                                }
-                            });
-                        } catch (err) {
-                            activeJobLocks.delete(id);
-                            Swal.fire('Error', 'কাজ যাচাই করতে সমস্যা হয়েছে।', 'error');
-                        }
-                    }, 300);
-                }
-            }, 1000);
-        };
-
-        const calculateJobCost = () => {
-            const workers = Number(document.getElementById('j-workers').value) || 0;
-            const budget = Number(document.getElementById('j-budget').value) || 0;
-            
-            const subtotal = workers * budget;
-            const fee = subtotal * 0.10;
-            const total = subtotal + fee;
-
-            document.getElementById('calc-subtotal').innerText = `৳${subtotal.toFixed(2)}`;
-            document.getElementById('calc-fee').innerText = `৳${fee.toFixed(2)}`;
-            document.getElementById('calc-total').innerText = `৳${total.toFixed(2)}`;
+            const completionRef = doc(db, "job_completions", `${auth.currentUser.uid}_${id}`);  const interval = setInterval(() => { timeLeft--; const numEl = document.getElementById('countdown-number'); if (numEl) numEl.innerText = timeLeft;  if (timeLeft <= 0) { clearInterval(interval); if (timerDiv.parentNode) document.body.removeChild(timerDiv);  setTimeout(() => { Swal.fire({ title: 'কাজের প্রুফ জমা দিন', text: 'কাজটি সম্পন্ন করার প্রমাণ (যেমন: ইউজারনেম, লিংক বা প্রুফ তথ্য) লিখুন। অ্যাডমিন যাচাই করে অনুমোদন দিলে ব্যালেন্স যোগ হবে।', input: 'text', inputPlaceholder: 'এখানে কাজের প্রুফ লিখুন...', inputValidator: (value) => { if (!value \vert{}\vert{} !value.trim()) { return 'অনুগ্রহ করে কাজের প্রুফ লিখুন!'; } }, showCancelButton: true, confirmButtonText: 'প্রুফ সাবমিট করুন', cancelButtonText: 'বাতিল', confirmButtonColor: '#2563eb' }).then(async (result) => { try { if (!result.isConfirmed \vert{}\vert{} !result.value) { activeJobLocks.delete(id); return; }  if (!auth.currentUser) { activeJobLocks.delete(id); return Swal.fire('Error', 'আবার লগইন করুন!', 'error'); }  const userRef = doc(db, "users", auth.currentUser.uid); const userSnap = await getDoc(userRef); if (userSnap.exists() && userSnap.data().status === 'banned') { activeJobLocks.delete(id); return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error'); }  await setDoc(completionRef, { uid: auth.currentUser.uid, userName: currentUserName, email: auth.currentUser.email, jobId: id, jobTitle: jobTitle, reward: numericBudget, proof: result.value.trim(), status: "pending", submittedAt: serverTimestamp() });  completedJobIds.add(id); renderJobs();  Swal.fire({ title: 'প্রুফ জমা হয়েছে', text: 'আপনার প্রুফটি অ্যাডমিন রিভিউয়ের জন্য পাঠানো হয়েছে। অনুমোদনের পর ব্যালেন্সে টাকা যোগ হবে।', icon: 'success', confirmButtonText: 'OK', confirmButtonColor: '#2563eb' }).then((res) => { if (res.isConfirmed) { openExternalLink("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb"); } }); } catch (e) { Swal.fire('Error', 'প্রুফ জমা দিতে সমস্যা হয়েছে।', 'error'); } finally { activeJobLocks.delete(id); } }); }, 300); } }, 1000); };  const calculateJobCost = () => { const workers = Number(document.getElementById('j-workers').value) \vert{}\vert{} 0; const budget = Number(document.getElementById('j-budget').value) \vert{}\vert{} 0;  const subtotal = workers * budget; const fee = subtotal * 0.10; const total = subtotal + fee;  document.getElementById('calc-subtotal').innerText = `৳${subtotal.toFixed(2)}`;
+            document.getElementById('calc-fee').innerText = `৳${fee.toFixed(2)}`; document.getElementById('calc-total').innerText = `৳${total.toFixed(2)}`;
             return total;
         };
 
@@ -726,12 +534,7 @@
                     const totalCost = calculateJobCost();
 
                     if(currentUserBalance < totalCost) {
-                        return Swal.fire('Oops!', `দুঃখিত! আপনার পর্যাপ্ত ব্যালেন্স নেই। এই জবটি পোস্ট করতে মোট ৳${totalCost.toFixed(2)} লাগবে।`, 'error');
-                    }
-
-                    Swal.fire({
-                        title: 'MicroJobsBD',
-                        text: `এই জবটি পোস্ট করলে আপনার অ্যাকাউন্ট থেকে মোট ৳${totalCost.toFixed(2)} কেটে নেওয়া হবে। আপনি কি নিশ্চিত?`,
+                        return Swal.fire('Oops!', `দুঃখিত! আপনার পর্যাপ্ত ব্যালেন্স নেই। এই জবটি পোস্ট করতে মোট ৳${totalCost.toFixed(2)} লাগবে।`, 'error'); }  Swal.fire({ title: 'MicroJobsBD', text: `এই জবটি পোস্ট করলে আপনার অ্যাকাউন্ট থেকে মোট ৳${totalCost.toFixed(2)} কেটে নেওয়া হবে। আপনি কি নিশ্চিত?`,
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonText: 'হ্যাঁ',
@@ -859,7 +662,7 @@
                         <div>
                             <span class="inline-block bg-blue-50 text-blue-600 font-bold text-[9px] px-2 py-0.5 rounded-full mb-1 uppercase tracking-wider">${catBadge}</span>
                             <h4 class="font-bold text-gray-800 text-sm">${job.title}</h4>
-                            <p class="text-blue-600 font-bold text-xs mt-0.5">পুরস্কার: ৳${job.budget} | সময়: ${job.duration || 60}s</p>
+                            <p class="text-blue-600 font-bold text-xs mt-0.5">পুরস্কার: ৳${job.budget} \vert{} সময়: ${job.duration || 60}s</p>
                         </div>
                         <button type="button" onclick="window.startJobById('${job.id}')" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-[10px] font-bold shadow-md whitespace-nowrap">
                             কাজ শুরু করুন
