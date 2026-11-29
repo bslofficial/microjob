@@ -35,10 +35,14 @@
 
     <main id="admin-content" class="hidden max-w-3xl mx-auto p-4 space-y-6">
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
             <div class="bg-white p-4 rounded-2xl shadow-sm border">
                 <p class="text-[11px] text-gray-500">মোট ইউজার</p>
                 <p id="stat-users" class="text-xl font-extrabold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border">
+                <p class="text-[11px] text-gray-500">পেন্ডিং প্রুফ</p>
+                <p id="stat-proofs" class="text-xl font-extrabold text-purple-600 mt-1">0</p>
             </div>
             <div class="bg-white p-4 rounded-2xl shadow-sm border">
                 <p class="text-[11px] text-gray-500">পেন্ডিং জব</p>
@@ -48,20 +52,22 @@
                 <p class="text-[11px] text-gray-500">পেন্ডিং ডিপোজিট</p>
                 <p id="stat-deposits" class="text-xl font-extrabold text-emerald-600 mt-1">0</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border col-span-2 sm:col-span-1">
                 <p class="text-[11px] text-gray-500">পেন্ডিং উইথড্র</p>
                 <p id="stat-withdraws" class="text-xl font-extrabold text-rose-600 mt-1">0</p>
             </div>
         </div>
 
         <div class="flex gap-2 overflow-x-auto pb-1">
-            <button onclick="switchAdminTab('jobs')" id="tab-btn-jobs" class="admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">পেন্ডিং জব</button>
-            <button onclick="switchAdminTab('deposits')" id="tab-btn-deposits" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border">ডিপোজিট</button>
-            <button onclick="switchAdminTab('withdraws')" id="tab-btn-withdraws" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border">উইথড্র</button>
-            <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border">ইউজার</button>
+            <button onclick="switchAdminTab('proofs')" id="tab-btn-proofs" class="admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold whitespace-nowrap">কাজের প্রুফ</button>
+            <button onclick="switchAdminTab('jobs')" id="tab-btn-jobs" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">পেন্ডিং জব</button>
+            <button onclick="switchAdminTab('deposits')" id="tab-btn-deposits" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">ডিপোজিট</button>
+            <button onclick="switchAdminTab('withdraws')" id="tab-btn-withdraws" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">উইথড্র</button>
+            <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">ইউজার</button>
         </div>
 
-        <section id="admin-section-jobs" class="admin-section space-y-3"></section>
+        <section id="admin-section-proofs" class="admin-section space-y-3"></section>
+        <section id="admin-section-jobs" class="admin-section hidden space-y-3"></section>
         <section id="admin-section-deposits" class="admin-section hidden space-y-3"></section>
         <section id="admin-section-withdraws" class="admin-section hidden space-y-3"></section>
         <section id="admin-section-users" class="admin-section hidden space-y-3"></section>
@@ -69,26 +75,75 @@
     </main>
 
     <script type="module">
-        import { auth, db, ADMIN_EMAIL } from "./firebaseconfig.js";
+        import { auth, db, ADMIN_EMAIL, REFERRAL_RATES } from "./firebaseconfig.js";
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { collection, doc, getDoc, updateDoc, deleteDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { collection, doc, getDoc, getDocs, query, where, limit, updateDoc, onSnapshot, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         window.switchAdminTab = (tabName) => {
             document.querySelectorAll(".admin-section").forEach(el => el.classList.add("hidden"));
             document.getElementById(`admin-section-${tabName}`)?.classList.remove("hidden");
 
             document.querySelectorAll(".admin-tab-btn").forEach(btn => {
-                btn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border";
+                btn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap";
             });
             const activeBtn = document.getElementById(`tab-btn-${tabName}`);
             if (activeBtn) {
-                activeBtn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold";
+                activeBtn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold whitespace-nowrap";
             }
         };
 
         document.getElementById("admin-logout-btn").addEventListener("click", () => {
             signOut(auth).then(() => location.replace("login.html"));
         });
+
+        async function findUplineUserDoc(refValue) {
+            if (!refValue || typeof refValue !== "string") return null;
+            const trimmed = refValue.trim();
+            if (!trimmed) return null;
+
+            const directSnap = await getDoc(doc(db, "users", trimmed));
+            if (directSnap.exists()) {
+                return { id: directSnap.id, data: directSnap.data() };
+            }
+
+            const q = query(collection(db, "users"), where("referCode", "==", trimmed), limit(1));
+            const querySnap = await getDocs(q);
+            if (!querySnap.empty) {
+                const firstDoc = querySnap.docs[0];
+                return { id: firstDoc.id, data: firstDoc.data() };
+            }
+            return null;
+        }
+
+        async function distributeSixLevelReferralCommission(sourceUserUid, baseAmount) {
+            if (!sourceUserUid || Number(baseAmount) <= 0) return;
+
+            const visitedIds = new Set([sourceUserUid]);
+            const startSnap = await getDoc(doc(db, "users", sourceUserUid));
+            if (!startSnap.exists()) return;
+
+            let nextRefPointer = startSnap.data().referredBy || null;
+
+            for (let level = 0; level < REFERRAL_RATES.length; level++) {
+                if (!nextRefPointer) break;
+
+                const upline = await findUplineUserDoc(nextRefPointer);
+                if (!upline || visitedIds.has(upline.id)) break;
+                visitedIds.add(upline.id);
+
+                const commission = Math.round(Number(baseAmount) * Number(REFERRAL_RATES[level]) * 100) / 100;
+                if (commission > 0 && upline.data.status !== "banned") {
+                    try {
+                        await updateDoc(doc(db, "users", upline.id), {
+                            balance: increment(commission),
+                            referralEarnings: increment(commission)
+                        });
+                    } catch (err) {}
+                }
+
+                nextRefPointer = upline.data.referredBy || null;
+            }
+        }
 
         onAuthStateChanged(auth, async (user) => {
             if (!user) {
@@ -112,6 +167,38 @@
         });
 
         function startAdminListeners() {
+            onSnapshot(collection(db, "job_completions"), (snap) => {
+                const container = document.getElementById("admin-section-proofs");
+                container.innerHTML = "";
+                let pendingCount = 0;
+
+                snap.forEach(d => {
+                    const sub = { id: d.id, ...d.data() };
+                    if (sub.status === "pending") {
+                        pendingCount++;
+                        container.innerHTML += `
+                            <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="text-[10px] font-bold bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full uppercase">পুরস্কার: ৳${Number(sub.reward || 0).toFixed(2)}</span>
+                                    <h3 class="font-bold text-gray-800 text-sm">${sub.jobTitle || sub.jobId}</h3>
+                                    <p class="text-xs text-gray-700 bg-slate-50 p-2.5 rounded-xl border"><b>প্রুফ:</b> ${sub.proof || "-"}</p>
+                                    <p class="text-[11px] text-gray-400">ইউজার: ${sub.userName || sub.email || sub.uid}</p>
+                                </div>
+                                <div class="flex gap-2 shrink-0">
+                                    <button onclick="window.approveProof('${sub.id}', '${sub.uid}', '${sub.jobId}', ${Number(sub.reward || 0)})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Approve</button>
+                                    <button onclick="window.rejectProof('${sub.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Reject</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                document.getElementById("stat-proofs").innerText = pendingCount;
+                if (pendingCount === 0) {
+                    container.innerHTML = `<p class="text-center text-xs text-gray-400 bg-white p-6 rounded-2xl">কোনো পেন্ডিং কাজের প্রুফ নেই।</p>`;
+                }
+            });
+
             onSnapshot(collection(db, "jobs"), (snap) => {
                 const container = document.getElementById("admin-section-jobs");
                 container.innerHTML = "";
@@ -229,6 +316,45 @@
                 });
             });
         }
+
+        window.approveProof = async (subId, userUid, jobId, rewardAmount) => {
+            const reward = Number(rewardAmount) || 0;
+            await updateDoc(doc(db, "job_completions", subId), {
+                status: "approved",
+                approvedAt: serverTimestamp()
+            });
+
+            if (userUid && reward > 0) {
+                await updateDoc(doc(db, "users", userUid), {
+                    balance: increment(reward)
+                });
+                await distributeSixLevelReferralCommission(userUid, reward);
+            }
+
+            if (jobId) {
+                const jobRef = doc(db, "jobs", jobId);
+                const jobSnap = await getDoc(jobRef);
+                if (jobSnap.exists()) {
+                    const jobData = jobSnap.data();
+                    const limit = Number(jobData.workersLimit) || 0;
+                    const nextCount = (Number(jobData.completedCount) || 0) + 1;
+                    const payload = { completedCount: increment(1) };
+                    if (limit > 0 && nextCount >= limit) {
+                        payload.status = "completed";
+                    }
+                    await updateDoc(jobRef, payload);
+                }
+            }
+
+            Swal.fire("অনুমোদিত", "প্রুফ অনুমোদন করা হয়েছে এবং ব্যালেন্স যোগ হয়েছে।", "success");
+        };
+
+        window.rejectProof = async (subId) => {
+            await updateDoc(doc(db, "job_completions", subId), {
+                status: "rejected"
+            });
+            Swal.fire("বাতিল", "প্রুফটি রিজেক্ট করা হয়েছে।", "info");
+        };
 
         window.approveJob = async (jobId) => {
             await updateDoc(doc(db, "jobs", jobId), { status: "active" });
