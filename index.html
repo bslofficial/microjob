@@ -74,11 +74,17 @@
             <button type="button" onclick="window.switchTab('postjob')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-plus-circle text-blue-600"></i> Post A Job
             </button>
-            <button type="button" onclick="window.switchTab('leaderboard')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-trophy text-yellow-500"></i> Leaderboard
+            <button type="button" onclick="window.openDepositTab()" class="w-full text-left p-4 hover:bg-emerald-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+                <i class="fas fa-plus-circle text-emerald-600"></i> Deposit
             </button>
             <button type="button" onclick="window.switchTab('wallet')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-wallet text-green-500"></i> Wallet / Deposit
+            </button>
+            <button type="button" onclick="window.switchTab('history')" class="w-full text-left p-4 hover:bg-cyan-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+                <i class="fas fa-history text-cyan-600"></i> History
+            </button>
+            <button type="button" onclick="window.switchTab('leaderboard')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+                <i class="fas fa-trophy text-yellow-500"></i> Leaderboard
             </button>
             <button type="button" onclick="window.switchTab('refer')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-gift text-purple-500"></i> Refer & Earn
@@ -93,12 +99,72 @@
     <main class="max-w-md mx-auto p-4 mt-2">
         
         <div id="home-tab" class="tab-content active space-y-4">
-            <div class="bg-gradient-to-br from-blue-600 to-blue-800 p-7 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden">
-                <div class="relative z-10">
-                    <p class="opacity-80 text-xs font-bold uppercase tracking-widest">ব্যালেন্স</p>
-                    <h2 class="text-5xl font-extrabold mt-2 tracking-tighter">৳<span id="balance">0.00</span></h2>
-                </div>
-                <div class="absolute -right-4 -bottom-4 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="window.switchTab('postjob')"
+                    class="bg-white hover:bg-blue-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">Post Job</p>
+                        <p class="text-[10px] text-gray-500">নতুন কাজ দিন</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="window.openDepositTab()"
+                    class="bg-white hover:bg-emerald-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">Deposit</p>
+                        <p class="text-[10px] text-gray-500">ব্যালেন্স যোগ করুন</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="window.switchTab('wallet')"
+                    class="bg-white hover:bg-green-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">Wallet</p>
+                        <p class="text-[10px] text-gray-500">ডিপোজিট / উইথড্র</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="window.switchTab('history')"
+                    class="bg-white hover:bg-cyan-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">History</p>
+                        <p class="text-[10px] text-gray-500">কাজ ও লেনদেন হিস্টরি</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="window.switchTab('refer')"
+                    class="bg-white hover:bg-purple-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">Refer & Earn</p>
+                        <p class="text-[10px] text-gray-500">৬ লেভেল কমিশন</p>
+                    </div>
+                </button>
+
+                <button type="button" onclick="window.switchTab('leaderboard')"
+                    class="bg-white hover:bg-amber-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm">Leaderboard</p>
+                        <p class="text-[10px] text-gray-500">টপ আর্নার লিস্ট</p>
+                    </div>
+                </button>
             </div>
 
             <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100">
@@ -196,6 +262,29 @@
                 <input id="w-amount" type="number" placeholder="মিনিমাম ৳৫০০" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
                 <input id="w-number" type="text" placeholder="বিকাশ/নগদ নম্বর" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
                 <button type="button" id="withdraw-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">উইথড্র রিকোয়েস্ট পাঠান</button>
+            </div>
+        </div>
+
+        <div id="history-tab" class="tab-content space-y-4">
+            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-bold text-cyan-600 flex items-center gap-2 text-sm">
+                        <i class="fas fa-history"></i> আমার হিস্টরি
+                    </h2>
+                    <span class="text-[11px] text-gray-400">কাজ, ডিপোজিট ও উইথড্র</span>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold text-gray-700">জমা দেওয়া কাজের প্রুফ</h3>
+                    <div id="history-jobs-list" class="space-y-2 text-xs text-gray-500">লোড হচ্ছে...</div>
+                </div>
+
+                <hr class="border-gray-100">
+
+                <div class="space-y-2">
+                    <h3 class="text-xs font-bold text-gray-700">ডিপোজিট ও উইথড্র রেকর্ড</h3>
+                    <div id="history-tx-list" class="space-y-2 text-xs text-gray-500">লোড হচ্ছে...</div>
+                </div>
             </div>
         </div>
 
@@ -309,6 +398,17 @@
                     window.loadLeaderboard();
                 }
             };
+
+            window.openDepositTab = function () {
+                window.switchTab('wallet');
+                setTimeout(function () {
+                    const amtInput = document.getElementById('d-amount');
+                    if (amtInput) {
+                        amtInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        amtInput.focus();
+                    }
+                }, 200);
+            };
         })();
     </script>
 
@@ -403,6 +503,99 @@
                 code += chars.charAt(Math.floor(Math.random() * chars.length));
             }
             return code;
+        }
+
+        function renderStatusBadge(status) {
+            const st = (status || "pending").toLowerCase();
+            if (st === "approved" || st === "completed") {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">${st}</span>`;
+            }
+            if (st === "rejected") {
+                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">${st}</span>`;
+            }
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${st}</span>`;
+        }
+
+        function loadUserHistory(uid) {
+            const jobsBox = document.getElementById("history-jobs-list");
+            const txBox = document.getElementById("history-tx-list");
+
+            try {
+                onSnapshot(query(collection(db, "job_completions"), where("uid", "==", uid)), (snap) => {
+                    if (!jobsBox) return;
+                    if (snap.empty) {
+                        jobsBox.innerHTML = `<p class="text-center py-3 text-gray-400">এখনো কোনো কাজের হিস্টরি নেই।</p>`;
+                        return;
+                    }
+                    let html = "";
+                    snap.forEach((d) => {
+                        const item = d.data();
+                        html += `
+                            <div class="p-3 rounded-2xl bg-slate-50 border flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-gray-800 truncate">${item.jobTitle || item.jobId}</p>
+                                    <p class="text-[11px] text-gray-500">পুরস্কার: ৳${Number(item.reward || 0).toFixed(2)} | প্রুফ: ${item.proof || "-"}</p>
+                                </div>
+                                ${renderStatusBadge(item.status)}
+                            </div>
+                        `;
+                    });
+                    jobsBox.innerHTML = html;
+                });
+            } catch (e) {}
+
+            let depositsList = [];
+            let withdrawsList = [];
+
+            function renderTxHistory() {
+                if (!txBox) return;
+                const combined = [...depositsList, ...withdrawsList];
+                if (combined.length === 0) {
+                    txBox.innerHTML = `<p class="text-center py-3 text-gray-400">কোনো ডিপোজিট বা উইথড্র রেকর্ড নেই।</p>`;
+                    return;
+                }
+                txBox.innerHTML = combined.map((tx) => `
+                    <div class="p-3 rounded-2xl bg-slate-50 border flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-gray-800">${tx.typeLabel} — ৳${Number(tx.amount || 0).toFixed(2)}</p>
+                            <p class="text-[11px] text-gray-500">${tx.detail}</p>
+                        </div>
+                        ${renderStatusBadge(tx.status)}
+                    </div>
+                `).join("");
+            }
+
+            try {
+                onSnapshot(query(collection(db, "deposits"), where("uid", "==", uid)), (snap) => {
+                    depositsList = [];
+                    snap.forEach((d) => {
+                        const dep = d.data();
+                        depositsList.push({
+                            typeLabel: "ডিপোজিট",
+                            amount: dep.amount,
+                            detail: `TrxID: ${dep.trxId || "-"}`,
+                            status: dep.status
+                        });
+                    });
+                    renderTxHistory();
+                });
+            } catch (e) {}
+
+            try {
+                onSnapshot(query(collection(db, "withdraws"), where("uid", "==", uid)), (snap) => {
+                    withdrawsList = [];
+                    snap.forEach((d) => {
+                        const wd = d.data();
+                        withdrawsList.push({
+                            typeLabel: "উইথড্র",
+                            amount: wd.amount,
+                            detail: `নম্বর: ${wd.number || "-"}`,
+                            status: wd.status
+                        });
+                    });
+                    renderTxHistory();
+                });
+            } catch (e) {}
         }
 
         const listenToUserCompletions = (uid) => {
@@ -606,9 +799,7 @@
 
                         currentUserBalance = Number(d.balance) || 0;
                         const balanceStr = currentUserBalance.toFixed(2);
-                        const balEl = document.getElementById('balance');
                         const navBalEl = document.getElementById('nav-balance');
-                        if (balEl) balEl.innerText = balanceStr;
                         if (navBalEl) navBalEl.innerText = balanceStr;
                         
                         const badge = document.getElementById('status-badge');
@@ -646,6 +837,7 @@
 
                 listenToUserCompletions(user.uid);
                 listenToJobs();
+                loadUserHistory(user.uid);
 
                 const submitJobBtn = document.getElementById('submit-job-btn');
                 if (submitJobBtn) {
