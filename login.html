@@ -86,14 +86,14 @@
             </div>
 
             <!-- ইমেইল ও পাসওয়ার্ড লগইন (অ্যাডমিন / বিকল্প লগইন) -->
-            <div class="pt-2 border-t border-gray-100">
+            <div class="pt-2 border-t border-gray-100 space-y-3">
                 <button id="toggle-email-form-btn" type="button"
                     class="w-full text-xs font-bold text-gray-500 hover:text-blue-600 py-1.5 flex items-center justify-center gap-1.5 transition">
                     <i class="fas fa-envelope"></i>
                     <span>ইমেইল / অ্যাডমিন লগইন অপশন</span>
                 </button>
 
-                <form id="email-login-form" class="hidden space-y-3 mt-3">
+                <form id="email-login-form" class="hidden space-y-3">
                     <input id="login-email" type="email" required placeholder="ইমেইল"
                         class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
                     <input id="login-password" type="password" required placeholder="পাসওয়ার্ড"
@@ -103,19 +103,20 @@
                         ইমেইল দিয়ে প্রবেশ করুন
                     </button>
                 </form>
+
+                <p class="text-center text-xs text-gray-500 pt-1">
+                    একাউন্ট নেই?
+                    <a href="signup.html" class="text-blue-600 font-bold hover:underline">সাইনআপ করুন</a>
+                </p>
             </div>
 
         </div>
     </main>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, query, collection, where, getDocs, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        // আপনার টেলিগ্রাম বটের ইউজারনেম (@ ছাড়া)
-        const BOT_USERNAME = "MicroJobsBD_bot";
-        const BOT_URL = `https://t.me/${BOT_USERNAME}`;
+        import { auth, db, BOT_URL, ADMIN_EMAIL } from "./firebaseconfig.js";
+        import { signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { doc, getDoc, setDoc, query, collection, where, getDocs, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const tg = window.Telegram?.WebApp;
         if (tg) {
@@ -125,19 +126,6 @@
                 tg.setHeaderColor('#2563eb');
             } catch (e) {}
         }
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
-            authDomain: "microjobs-b9d90.firebaseapp.com",
-            projectId: "microjobs-b9d90",
-            storageBucket: "microjobs-b9d90.firebasestorage.app",
-            messagingSenderId: "1006928193385",
-            appId: "1:1006928193385:web:d4b5cc1911abda6ff53ff8"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
 
         document.getElementById("open-bot-link").href = BOT_URL;
 
@@ -152,7 +140,6 @@
             return `TG_${userObj.id}`;
         }
 
-        // টেলিগ্রাম ইউজার তথ্য ইউআইতে দেখানো
         if (isInsideTelegram) {
             document.getElementById("tg-detected-name").innerText = getTgDisplayName(tgUser);
             document.getElementById("tg-outside-warning").classList.add("hidden");
@@ -162,7 +149,6 @@
             document.getElementById("email-login-form").classList.remove("hidden");
         }
 
-        // ইমেইল/অ্যাডমিন লগইন ফর্ম টগল
         document.getElementById("toggle-email-form-btn").addEventListener("click", () => {
             document.getElementById("email-login-form").classList.toggle("hidden");
         });
@@ -203,7 +189,7 @@
                     balance: 0,
                     referralEarnings: 0,
                     isActive: false,
-                    role: "user",
+                    role: email === ADMIN_EMAIL ? "admin" : "user",
                     status: "active",
                     referCode: newReferCode,
                     referredBy: referrerUid && referrerUid !== uid ? referrerUid : null,
@@ -212,7 +198,6 @@
             }
         }
 
-        // টেলিগ্রাম দিয়ে লগইন / অটো-সাইনআপ
         document.getElementById("telegram-login-btn").addEventListener("click", async () => {
             if (!isInsideTelegram || !tgUser?.id) {
                 return Swal.fire("সতর্কতা", "অনুগ্রহ করে টেলিগ্রাম বটের ভেতর থেকে অ্যাপটি খুলুন।", "warning");
@@ -259,7 +244,6 @@
             }
         });
 
-        // ইমেইল ও পাসওয়ার্ড দিয়ে লগইন (অ্যাডমিন / বিকল্প)
         document.getElementById("email-login-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const email = document.getElementById("login-email").value.trim();
@@ -274,9 +258,8 @@
             }
         });
 
-        // ইতিমধ্যে লগইন করা থাকলে সরাসরি index.html-এ পাঠানো (ইমেইল/অ্যাডমিন বা টেলিগ্রাম সেশন)
         onAuthStateChanged(auth, (user) => {
-            if (user && (isInsideTelegram || user.email === "mddulalhosen0@gmail.com")) {
+            if (user && (isInsideTelegram || user.email === ADMIN_EMAIL)) {
                 window.location.replace("index.html");
             }
         });
