@@ -3,40 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Login - MicroJobs BD</title>
+    <title>MicroJobsBD - লগইন করুন</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
-        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; }
-        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 2rem !important; }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .swal2-popup {
+            font-family: 'Hind Siliguri', sans-serif !important;
+            border-radius: 2rem !important;
+        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
-    <div class="max-w-md w-full bg-white p-8 rounded-[2.5rem] shadow-xl border border-gray-100">
-        <div class="text-center mb-8">
-            <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg shadow-blue-100">
-                <i class="fas fa-lock"></i>
+<body class="flex flex-col min-h-screen">
+
+    <!-- উপরের হেডার -->
+    <header class="bg-blue-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="font-bold text-lg tracking-wide">MicroJobsBD</span>
+        </div>
+        <span class="text-[11px] bg-blue-500/60 px-3 py-1 rounded-full border border-white/20">
+            Telegram Mini App
+        </span>
+    </header>
+
+    <!-- মূল লগইন কার্ড -->
+    <main class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[2rem] shadow-xl border border-slate-100 p-7 space-y-6">
+
+            <div class="text-center space-y-2">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-lg shadow-blue-600/25">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">লগইন করুন</h1>
+                <p class="text-xs text-gray-500">আপনার একাউন্টে প্রবেশ করুন</p>
             </div>
-            <h2 class="text-2xl font-bold text-gray-800">লগইন করুন</h2>
-            <p class="text-gray-400 text-sm mt-1">আপনার একাউন্টে প্রবেশ করুন</p>
-        </div>
 
-        <div class="space-y-4">
-            <input id="email" type="email" placeholder="ইমেইল" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-500 transition text-sm">
-            <input id="password" type="password" placeholder="পাসওয়ার্ড" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-500 transition text-sm">
-            <button id="login-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg active:scale-95 transition">প্রবেশ করুন</button>
-        </div>
+            <!-- টেলিগ্রাম ইউজার তথ্য ও ওয়ান-ক্লিক লগইন -->
+            <div id="tg-login-box" class="bg-blue-50/80 border border-blue-100 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fab fa-telegram-plane text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-blue-700 font-semibold">টেলিগ্রাম প্রোফাইল শনাক্ত হয়েছে</p>
+                        <p id="tg-detected-name" class="text-sm font-bold text-gray-800 truncate">যাচাই করা হচ্ছে...</p>
+                    </div>
+                </div>
 
-        <p class="text-center mt-8 text-gray-500 text-sm">
-            একাউন্ট নেই? <a href="signup.html" class="text-blue-600 font-bold">সাইনআপ করুন</a>
-        </p>
-    </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1 ml-1">
+                        রেফার কোড (ঐচ্ছিক)
+                    </label>
+                    <input id="tg-refer-input" type="text" placeholder="যেমন: AB12CD"
+                        class="w-full px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-sm uppercase outline-none focus:border-blue-500">
+                </div>
+
+                <button id="telegram-login-btn" type="button"
+                    class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white py-3.5 rounded-2xl font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                    <i class="fab fa-telegram-plane text-base"></i>
+                    <span>টেলিগ্রাম দিয়ে প্রবেশ করুন</span>
+                </button>
+            </div>
+
+            <!-- টেলিগ্রামের বাইরে খুললে বার্তা -->
+            <div id="tg-outside-warning" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-2">
+                <p class="text-xs font-bold text-amber-800">সাধারণ ইউজারদের জন্য টেলিগ্রাম বট আবশ্যক</p>
+                <p class="text-[11px] text-amber-700 leading-relaxed">
+                    টেলিগ্রাম বটের ভেতর থেকে অ্যাপ খুললে এক ক্লিকে লগইন করতে পারবেন।
+                </p>
+                <a id="open-bot-link" href="https://t.me/MicroJobsBD_bot"
+                    class="inline-block bg-blue-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl mt-1">
+                    টেলিগ্রাম বটে যান
+                </a>
+            </div>
+
+            <!-- ইমেইল ও পাসওয়ার্ড লগইন (অ্যাডমিন / বিকল্প লগইন) -->
+            <div class="pt-2 border-t border-gray-100">
+                <button id="toggle-email-form-btn" type="button"
+                    class="w-full text-xs font-bold text-gray-500 hover:text-blue-600 py-1.5 flex items-center justify-center gap-1.5 transition">
+                    <i class="fas fa-envelope"></i>
+                    <span>ইমেইল / অ্যাডমিন লগইন অপশন</span>
+                </button>
+
+                <form id="email-login-form" class="hidden space-y-3 mt-3">
+                    <input id="login-email" type="email" required placeholder="ইমেইল"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                    <input id="login-password" type="password" required placeholder="পাসওয়ার্ড"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                    <button type="submit"
+                        class="w-full bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white py-3.5 rounded-2xl font-bold text-sm transition">
+                        ইমেইল দিয়ে প্রবেশ করুন
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, query, collection, where, getDocs, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // আপনার টেলিগ্রাম বটের ইউজারনেম (@ ছাড়া)
+        const BOT_USERNAME = "MicroJobsBD_bot";
+        const BOT_URL = `https://t.me/${BOT_USERNAME}`;
+
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            try {
+                tg.setHeaderColor('#2563eb');
+            } catch (e) {}
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
@@ -49,27 +137,149 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        // অলরেডি লগইন থাকলে সরাসরি ড্যাশবোর্ডে নিয়ে যাবে
-        onAuthStateChanged(auth, (user) => {
-            if (user) { window.location.href = "index.html"; }
+        document.getElementById("open-bot-link").href = BOT_URL;
+
+        const tgUser = tg?.initDataUnsafe?.user;
+        const isInsideTelegram = Boolean(tg && typeof tg.initData === "string" && tg.initData.length > 0 && tgUser?.id);
+
+        function getTgDisplayName(userObj) {
+            if (!userObj) return "Telegram User";
+            const fullName = [userObj.first_name, userObj.last_name].filter(Boolean).join(" ").trim();
+            if (fullName) return fullName;
+            if (userObj.username) return `@${userObj.username}`;
+            return `TG_${userObj.id}`;
+        }
+
+        // টেলিগ্রাম ইউজার তথ্য ইউআইতে দেখানো
+        if (isInsideTelegram) {
+            document.getElementById("tg-detected-name").innerText = getTgDisplayName(tgUser);
+            document.getElementById("tg-outside-warning").classList.add("hidden");
+        } else {
+            document.getElementById("tg-login-box").classList.add("hidden");
+            document.getElementById("tg-outside-warning").classList.remove("hidden");
+            document.getElementById("email-login-form").classList.remove("hidden");
+        }
+
+        // ইমেইল/অ্যাডমিন লগইন ফর্ম টগল
+        document.getElementById("toggle-email-form-btn").addEventListener("click", () => {
+            document.getElementById("email-login-form").classList.toggle("hidden");
         });
 
-        document.getElementById('login-btn').onclick = async () => {
-            const email = document.getElementById('email').value.trim();
-            const pass = document.getElementById('password').value;
-
-            if(!email || !pass) {
-                return Swal.fire('Warning', 'ইমেইল এবং পাসওয়ার্ড দুটিই পূরণ করুন!', 'warning');
+        function generateShortReferCode() {
+            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
             }
+            return code;
+        }
+
+        async function resolveReferrerUid(rawCode) {
+            const cleaned = (rawCode || "").trim().toUpperCase();
+            if (!cleaned) return null;
+
+            const q = query(collection(db, "users"), where("referCode", "==", cleaned), limit(1));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+                return snap.docs[0].id;
+            }
+            return null;
+        }
+
+        async function ensureUserProfile(uid, email, displayName, telegramId = null, rawReferCode = "") {
+            const userRef = doc(db, "users", uid);
+            const existingSnap = await getDoc(userRef);
+
+            if (!existingSnap.exists()) {
+                const referrerUid = await resolveReferrerUid(rawReferCode);
+                const newReferCode = generateShortReferCode();
+
+                await setDoc(userRef, {
+                    name: displayName,
+                    email: email,
+                    telegramId: telegramId,
+                    balance: 0,
+                    referralEarnings: 0,
+                    isActive: false,
+                    role: "user",
+                    status: "active",
+                    referCode: newReferCode,
+                    referredBy: referrerUid && referrerUid !== uid ? referrerUid : null,
+                    createdAt: serverTimestamp()
+                });
+            }
+        }
+
+        // টেলিগ্রাম দিয়ে লগইন / অটো-সাইনআপ
+        document.getElementById("telegram-login-btn").addEventListener("click", async () => {
+            if (!isInsideTelegram || !tgUser?.id) {
+                return Swal.fire("সতর্কতা", "অনুগ্রহ করে টেলিগ্রাম বটের ভেতর থেকে অ্যাপটি খুলুন।", "warning");
+            }
+
+            const btn = document.getElementById("telegram-login-btn");
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>লগইন হচ্ছে...</span>`;
+
+            const tgIdStr = String(tgUser.id);
+            const syntheticEmail = `tg_${tgIdStr}@microjobsbd.local`;
+            const syntheticPass = `TgAuth_${tgIdStr}_#MJBD2026`;
+            const tgName = getTgDisplayName(tgUser);
+            const rawRefCode = document.getElementById("tg-refer-input").value;
 
             try {
-                await signInWithEmailAndPassword(auth, email, pass);
-                window.location.href = "index.html";
-            } catch (e) {
-                Swal.fire('Error', 'ভুল ইমেইল বা পাসওয়ার্ড!', 'error');
+                let cred;
+                try {
+                    cred = await signInWithEmailAndPassword(auth, syntheticEmail, syntheticPass);
+                } catch (signInErr) {
+                    if (
+                        signInErr.code === "auth/user-not-found" ||
+                        signInErr.code === "auth/invalid-credential"
+                    ) {
+                        try {
+                            cred = await createUserWithEmailAndPassword(auth, syntheticEmail, syntheticPass);
+                        } catch (createErr) {
+                            if (createErr.code === "auth/email-already-in-use") {
+                                throw signInErr;
+                            }
+                            throw createErr;
+                        }
+                    } else {
+                        throw signInErr;
+                    }
+                }
+
+                await ensureUserProfile(cred.user.uid, syntheticEmail, tgName, tgUser.id, rawRefCode);
+                window.location.replace("index.html");
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fab fa-telegram-plane text-base"></i> <span>টেলিগ্রাম দিয়ে প্রবেশ করুন</span>`;
+                Swal.fire("লগইন ব্যর্থ", "টেলিগ্রাম দিয়ে লগইন করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।", "error");
             }
-        };
+        });
+
+        // ইমেইল ও পাসওয়ার্ড দিয়ে লগইন (অ্যাডমিন / বিকল্প)
+        document.getElementById("email-login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                await ensureUserProfile(cred.user.uid, email, email.split("@")[0], null, "");
+                window.location.replace("index.html");
+            } catch (err) {
+                Swal.fire("লগইন ব্যর্থ", "সঠিক ইমেইল ও পাসওয়ার্ড দিন।", "error");
+            }
+        });
+
+        // ইতিমধ্যে লগইন করা থাকলে সরাসরি index.html-এ পাঠানো (ইমেইল/অ্যাডমিন বা টেলিগ্রাম সেশন)
+        onAuthStateChanged(auth, (user) => {
+            if (user && (isInsideTelegram || user.email === "mddulalhosen0@gmail.com")) {
+                window.location.replace("index.html");
+            }
+        });
     </script>
 </body>
 </html>
