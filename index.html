@@ -48,14 +48,14 @@
 
     <header class="bg-blue-600 text-white p-4 shadow-lg sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-3">
-            <button onclick="window.toggleMenu()" class="text-xl active:scale-90 transition"><i class="fas fa-bars"></i></button>
+            <button type="button" onclick="window.toggleMenu()" class="text-xl active:scale-90 transition"><i class="fas fa-bars"></i></button>
             <h1 class="font-bold text-lg">MicroJobs BD</h1>
         </div>
         <div class="flex items-center gap-3">
             <div class="bg-blue-500/50 px-3 py-1 rounded-full border border-white/20">
                 <span class="text-xs font-bold">৳<span id="nav-balance">0.00</span></span>
             </div>
-            <button onclick="window.switchTab('profile')" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center border border-white/30 overflow-hidden">
+            <button type="button" onclick="window.switchTab('profile')" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center border border-white/30 overflow-hidden">
                 <i id="nav-icon" class="fas fa-user text-sm"></i>
             </button>
         </div>
@@ -68,23 +68,23 @@
             <p class="text-xs opacity-70 mt-1" id="menu-user-email">Loading...</p>
         </div>
         <nav class="p-4 space-y-1">
-            <button onclick="window.switchTab('home')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+            <button type="button" onclick="window.switchTab('home')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-home text-blue-600"></i> Home
             </button>
-            <button onclick="window.switchTab('postjob')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+            <button type="button" onclick="window.switchTab('postjob')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-plus-circle text-blue-600"></i> Post A Job
             </button>
-            <button onclick="window.switchTab('leaderboard')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+            <button type="button" onclick="window.switchTab('leaderboard')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-trophy text-yellow-500"></i> Leaderboard
             </button>
-            <button onclick="window.switchTab('wallet')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+            <button type="button" onclick="window.switchTab('wallet')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-wallet text-green-500"></i> Wallet / Deposit
             </button>
-            <button onclick="window.switchTab('refer')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
+            <button type="button" onclick="window.switchTab('refer')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
                 <i class="fas fa-gift text-purple-500"></i> Refer & Earn
             </button>
             <hr class="my-4 opacity-50">
-            <button onclick="window.handleLogout()" class="w-full text-left p-4 text-red-500 font-bold hover:bg-red-50 rounded-2xl flex items-center gap-4 transition">
+            <button type="button" onclick="window.handleLogout()" class="w-full text-left p-4 text-red-500 font-bold hover:bg-red-50 rounded-2xl flex items-center gap-4 transition">
                 <i class="fas fa-sign-out-alt"></i> Logout
             </button>
         </nav>
@@ -120,11 +120,11 @@
                 </h3>
                 
                 <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                    <button onclick="window.filterJobs('all', this)" class="category-btn active-cat px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🔥 All</button>
-                    <button onclick="window.filterJobs('youtube', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📹 YouTube</button>
-                    <button onclick="window.filterJobs('website', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🌐 Website</button>
-                    <button onclick="window.filterJobs('facebook', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📘 Facebook</button>
-                    <button onclick="window.filterJobs('telegram', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">✈️ Telegram</button>
+                    <button type="button" onclick="window.filterJobs('all', this)" class="category-btn active-cat px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🔥 All</button>
+                    <button type="button" onclick="window.filterJobs('youtube', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📹 YouTube</button>
+                    <button type="button" onclick="window.filterJobs('website', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🌐 Website</button>
+                    <button type="button" onclick="window.filterJobs('facebook', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📘 Facebook</button>
+                    <button type="button" onclick="window.filterJobs('telegram', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">✈️ Telegram</button>
                 </div>
             </div>
 
@@ -176,7 +176,7 @@
                         <p class="flex justify-between font-bold text-sm text-blue-900"><span>সর্বমোট প্রয়োজনীয় ব্যালেন্স:</span> <span id="calc-total">৳০.০০</span></p>
                     </div>
 
-                    <button id="submit-job-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">জব পোস্ট সাবমিট করুন</button>
+                    <button type="button" id="submit-job-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">জব পোস্ট সাবমিট করুন</button>
                 </div>
             </div>
         </div>
@@ -189,13 +189,13 @@
                 </div>
                 <input id="d-amount" type="number" placeholder="টাকার পরিমাণ" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
                 <input id="d-trx" type="text" placeholder="Transaction ID" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button id="deposit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">ডিপোজিট রিকোয়েস্ট পাঠান</button>
+                <button type="button" id="deposit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">ডিপোজিট রিকোয়েস্ট পাঠান</button>
             </div>
             <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100">
                 <h2 class="font-bold text-red-600 flex items-center gap-2 mb-4 uppercase text-xs tracking-wider"><i class="fas fa-minus-circle"></i> Withdraw</h2>
                 <input id="w-amount" type="number" placeholder="মিনিমাম ৳৫০০" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
                 <input id="w-number" type="text" placeholder="বিকাশ/নগদ নম্বর" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button id="withdraw-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">উইথড্র রিকোয়েস্ট পাঠান</button>
+                <button type="button" id="withdraw-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">উইথড্র রিকোয়েস্ট পাঠান</button>
             </div>
         </div>
 
@@ -216,9 +216,9 @@
                 </div>
                 <h2 class="font-bold text-lg text-gray-800" id="prof-name">ইউজার নাম</h2>
                 <p class="text-xs text-gray-500" id="prof-email">User Email</p>
-                <button id="status-badge" class="mt-3 px-6 py-2 bg-gray-100 text-gray-500 text-[10px] font-bold rounded-full uppercase">Loading...</button>
+                <button type="button" id="status-badge" class="mt-3 px-6 py-2 bg-gray-100 text-gray-500 text-[10px] font-bold rounded-full uppercase">Loading...</button>
             </div>
-            <button onclick="window.handleLogout()" class="w-full p-5 bg-white rounded-3xl border text-red-500 font-bold shadow-sm flex items-center justify-center gap-3">
+            <button type="button" onclick="window.handleLogout()" class="w-full p-5 bg-white rounded-3xl border text-red-500 font-bold shadow-sm flex items-center justify-center gap-3">
                 <i class="fas fa-sign-out-alt"></i> লগআউট
             </button>
 
@@ -245,25 +245,72 @@
             <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 text-center">
                 <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">আপনার রেফার কোড:</p>
                 <p id="refer-code-display" class="text-purple-600 font-extrabold text-2xl select-all tracking-wider mb-4">জেনারেটিং...</p>
-                <button onclick="window.copyReferCode()" class="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">কোড কপি করুন</button>
+                <button type="button" onclick="window.copyReferCode()" class="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">কোড কপি করুন</button>
             </div>
         </div>
     </main>
 
     <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-100 flex justify-around py-3 z-50">
-        <button onclick="window.switchTab('home')" id="btn-home" class="flex flex-col items-center active-tab">
+        <button type="button" onclick="window.switchTab('home')" id="btn-home" class="flex flex-col items-center active-tab">
             <i class="fas fa-home text-lg"></i><span class="text-[9px] mt-1">Home</span>
         </button>
-        <button onclick="window.switchTab('postjob')" id="btn-postjob" class="flex flex-col items-center text-gray-400">
+        <button type="button" onclick="window.switchTab('postjob')" id="btn-postjob" class="flex flex-col items-center text-gray-400">
             <i class="fas fa-bullhorn text-lg"></i><span class="text-[9px] mt-1">Post Job</span>
         </button>
-        <button onclick="window.switchTab('wallet')" id="btn-wallet" class="flex flex-col items-center text-gray-400">
+        <button type="button" onclick="window.switchTab('wallet')" id="btn-wallet" class="flex flex-col items-center text-gray-400">
             <i class="fas fa-wallet text-lg"></i><span class="text-[9px] mt-1">Wallet</span>
         </button>
-        <button onclick="window.switchTab('profile')" id="btn-profile" class="flex flex-col items-center text-gray-400">
+        <button type="button" onclick="window.switchTab('profile')" id="btn-profile" class="flex flex-col items-center text-gray-400">
             <i class="fas fa-user text-lg"></i><span class="text-[9px] mt-1">Profile</span>
         </button>
     </nav>
+
+    <script>
+        (function () {
+            function closeSideMenu() {
+                const menu = document.getElementById('side-menu');
+                const overlay = document.getElementById('menu-overlay');
+                if (menu) menu.style.transform = 'translateX(-100%)';
+                if (overlay) overlay.classList.add('hidden');
+            }
+
+            window.toggleMenu = function () {
+                const menu = document.getElementById('side-menu');
+                const overlay = document.getElementById('menu-overlay');
+                if (!menu || !overlay) return;
+                const isOpen = menu.style.transform === 'translateX(0px)';
+                menu.style.transform = isOpen ? 'translateX(-100%)' : 'translateX(0px)';
+                if (isOpen) {
+                    overlay.classList.add('hidden');
+                } else {
+                    overlay.classList.remove('hidden');
+                }
+            };
+
+            window.switchTab = function (tab) {
+                closeSideMenu();
+                document.querySelectorAll('.tab-content').forEach(function (el) {
+                    el.classList.remove('active');
+                });
+                const targetTab = document.getElementById(tab + '-tab');
+                if (targetTab) targetTab.classList.add('active');
+
+                document.querySelectorAll('nav button').forEach(function (el) {
+                    el.classList.remove('active-tab');
+                    el.classList.add('text-gray-400');
+                });
+                const activeNavBtn = document.getElementById('btn-' + tab);
+                if (activeNavBtn) {
+                    activeNavBtn.classList.remove('text-gray-400');
+                    activeNavBtn.classList.add('active-tab');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (tab === 'leaderboard' && typeof window.loadLeaderboard === 'function') {
+                    window.loadLeaderboard();
+                }
+            };
+        })();
+    </script>
 
     <script type="module">
         import { auth, db, BOT_URL, ADMIN_EMAIL } from "./firebaseconfig.js";
@@ -272,9 +319,9 @@
 
         const tg = window.Telegram?.WebApp;
         if (tg) {
-            tg.ready();
-            tg.expand();
             try {
+                tg.ready();
+                tg.expand();
                 tg.setHeaderColor('#2563eb');
                 tg.setBackgroundColor('#f8fafc');
             } catch (e) {}
@@ -309,7 +356,8 @@
             if (tgUser) {
                 const fullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
                 if (fullName) return fullName;
-                if (tgUser.username) return `@${tgUser.username}`; if (tgUser.id) return `TG_${tgUser.id}`;
+                if (tgUser.username) return `@${tgUser.username}`;
+                if (tgUser.id) return `TG_${tgUser.id}`;
             }
             return fallbackEmail ? fallbackEmail.split("@")[0] : "Telegram User";
         }
@@ -341,9 +389,9 @@
         }
 
         let currentUserBalance = 0;
-        let currentUserName = "Telegram User"; 
-        let selectedCategory = "all"; 
-        let allJobsData = []; 
+        let currentUserName = "Telegram User";
+        let selectedCategory = "all";
+        let allJobsData = [];
         let completedJobIds = new Set();
         let activeJobLocks = new Set();
         let isBanHandling = false;
@@ -357,49 +405,21 @@
             return code;
         }
 
-        function closeSideMenu() {
-            const menu = document.getElementById('side-menu');
-            const overlay = document.getElementById('menu-overlay');
-            if (menu) menu.style.transform = 'translateX(-100%)';
-            if (overlay) overlay.classList.add('hidden');
-        }
-
-        window.toggleMenu = () => {
-            const menu = document.getElementById('side-menu');
-            const overlay = document.getElementById('menu-overlay');
-            if (!menu || !overlay) return;
-            const isOpen = menu.style.transform === 'translateX(0px)';
-            menu.style.transform = isOpen ? 'translateX(-100%)' : 'translateX(0px)';
-            if (isOpen) {
-                overlay.classList.add('hidden');
-            } else {
-                overlay.classList.remove('hidden');
-            }
-        };
-
-        window.switchTab = (tab) => {
-            closeSideMenu();
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById(tab + '-tab')?.classList.add('active');
-            document.querySelectorAll('nav button').forEach(el => el.classList.replace('active-tab', 'text-gray-400'));
-            document.getElementById('btn-' + tab)?.classList.replace('text-gray-400', 'active-tab');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if(tab === 'leaderboard') loadLeaderboard();
-        };
-
         const listenToUserCompletions = (uid) => {
-            const q = query(collection(db, "job_completions"), where("uid", "==", uid));
-            onSnapshot(q, (snap) => {
-                completedJobIds = new Set();
-                snap.forEach(d => {
-                    const data = d.data();
-                    if (data.jobId) completedJobIds.add(data.jobId);
+            try {
+                const q = query(collection(db, "job_completions"), where("uid", "==", uid));
+                onSnapshot(q, (snap) => {
+                    completedJobIds = new Set();
+                    snap.forEach(d => {
+                        const data = d.data();
+                        if (data.jobId) completedJobIds.add(data.jobId);
+                    });
+                    renderJobs();
                 });
-                renderJobs();
-            });
+            } catch (e) {}
         };
 
-        window.startJobById = function(id) {
+        window.startJobById = function (id) {
             const job = allJobsData.find(j => j.id === id);
             if (!job) {
                 return Swal.fire('পাওয়া যায়নি', 'এই কাজটি পাওয়া যাচ্ছে না।', 'warning');
@@ -407,7 +427,7 @@
             window.completeJob(job.id, Number(job.budget) || 0, job.url || "", Number(job.duration) || 60, job.title || "কাজ");
         };
 
-        window.completeJob = async function(id, budget, url, duration, jobTitle = "কাজ") {
+        window.completeJob = async function (id, budget, url, duration, jobTitle = "কাজ") {
             if (!checkTelegramAccess()) return;
             if (!auth.currentUser) {
                 return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
@@ -435,13 +455,107 @@
                 </div>`;
             document.body.appendChild(timerDiv);
 
-            const completionRef = doc(db, "job_completions", `${auth.currentUser.uid}_${id}`);  const interval = setInterval(() => { timeLeft--; const numEl = document.getElementById('countdown-number'); if (numEl) numEl.innerText = timeLeft;  if (timeLeft <= 0) { clearInterval(interval); if (timerDiv.parentNode) document.body.removeChild(timerDiv);  setTimeout(() => { Swal.fire({ title: 'কাজের প্রুফ জমা দিন', text: 'কাজটি সম্পন্ন করার প্রমাণ (যেমন: ইউজারনেম, লিংক বা প্রুফ তথ্য) লিখুন। অ্যাডমিন যাচাই করে অনুমোদন দিলে ব্যালেন্স যোগ হবে।', input: 'text', inputPlaceholder: 'এখানে কাজের প্রুফ লিখুন...', inputValidator: (value) => { if (!value \vert{}\vert{} !value.trim()) { return 'অনুগ্রহ করে কাজের প্রুফ লিখুন!'; } }, showCancelButton: true, confirmButtonText: 'প্রুফ সাবমিট করুন', cancelButtonText: 'বাতিল', confirmButtonColor: '#2563eb' }).then(async (result) => { try { if (!result.isConfirmed \vert{}\vert{} !result.value) { activeJobLocks.delete(id); return; }  if (!auth.currentUser) { activeJobLocks.delete(id); return Swal.fire('Error', 'আবার লগইন করুন!', 'error'); }  const userRef = doc(db, "users", auth.currentUser.uid); const userSnap = await getDoc(userRef); if (userSnap.exists() && userSnap.data().status === 'banned') { activeJobLocks.delete(id); return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error'); }  await setDoc(completionRef, { uid: auth.currentUser.uid, userName: currentUserName, email: auth.currentUser.email, jobId: id, jobTitle: jobTitle, reward: numericBudget, proof: result.value.trim(), status: "pending", submittedAt: serverTimestamp() });  completedJobIds.add(id); renderJobs();  Swal.fire({ title: 'প্রুফ জমা হয়েছে', text: 'আপনার প্রুফটি অ্যাডমিন রিভিউয়ের জন্য পাঠানো হয়েছে। অনুমোদনের পর ব্যালেন্সে টাকা যোগ হবে।', icon: 'success', confirmButtonText: 'OK', confirmButtonColor: '#2563eb' }).then((res) => { if (res.isConfirmed) { openExternalLink("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb"); } }); } catch (e) { Swal.fire('Error', 'প্রুফ জমা দিতে সমস্যা হয়েছে।', 'error'); } finally { activeJobLocks.delete(id); } }); }, 300); } }, 1000); };  const calculateJobCost = () => { const workers = Number(document.getElementById('j-workers').value) \vert{}\vert{} 0; const budget = Number(document.getElementById('j-budget').value) \vert{}\vert{} 0;  const subtotal = workers * budget; const fee = subtotal * 0.10; const total = subtotal + fee;  document.getElementById('calc-subtotal').innerText = `৳${subtotal.toFixed(2)}`;
-            document.getElementById('calc-fee').innerText = `৳${fee.toFixed(2)}`; document.getElementById('calc-total').innerText = `৳${total.toFixed(2)}`;
+            const completionRef = doc(db, "job_completions", `${auth.currentUser.uid}_${id}`);
+
+            const interval = setInterval(() => {
+                timeLeft--;
+                const numEl = document.getElementById('countdown-number');
+                if (numEl) numEl.innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    if (timerDiv.parentNode) document.body.removeChild(timerDiv);
+
+                    setTimeout(() => {
+                        Swal.fire({
+                            title: 'কাজের প্রুফ জমা দিন',
+                            text: 'কাজটি সম্পন্ন করার প্রমাণ (যেমন: ইউজারনেম, লিংক বা প্রুফ তথ্য) লিখুন। অ্যাডমিন যাচাই করে অনুমোদন দিলে ব্যালেন্স যোগ হবে।',
+                            input: 'text',
+                            inputPlaceholder: 'এখানে কাজের প্রুফ লিখুন...',
+                            inputValidator: (value) => {
+                                if (!value || !value.trim()) {
+                                    return 'অনুগ্রহ করে কাজের প্রুফ লিখুন!';
+                                }
+                            },
+                            showCancelButton: true,
+                            confirmButtonText: 'প্রুফ সাবমিট করুন',
+                            cancelButtonText: 'বাতিল',
+                            confirmButtonColor: '#2563eb'
+                        }).then(async (result) => {
+                            try {
+                                if (!result.isConfirmed || !result.value) {
+                                    activeJobLocks.delete(id);
+                                    return;
+                                }
+
+                                if (!auth.currentUser) {
+                                    activeJobLocks.delete(id);
+                                    return Swal.fire('Error', 'আবার লগইন করুন!', 'error');
+                                }
+
+                                const userRef = doc(db, "users", auth.currentUser.uid);
+                                const userSnap = await getDoc(userRef);
+                                if (userSnap.exists() && userSnap.data().status === 'banned') {
+                                    activeJobLocks.delete(id);
+                                    return Swal.fire('অ্যাকাউন্ট স্থগিত', 'আপনার অ্যাকাউন্টটি ব্যান করা হয়েছে।', 'error');
+                                }
+
+                                await setDoc(completionRef, {
+                                    uid: auth.currentUser.uid,
+                                    userName: currentUserName,
+                                    email: auth.currentUser.email,
+                                    jobId: id,
+                                    jobTitle: jobTitle,
+                                    reward: numericBudget,
+                                    proof: result.value.trim(),
+                                    status: "pending",
+                                    submittedAt: serverTimestamp()
+                                });
+
+                                completedJobIds.add(id);
+                                renderJobs();
+
+                                Swal.fire({
+                                    title: 'প্রুফ জমা হয়েছে',
+                                    text: 'আপনার প্রুফটি অ্যাডমিন রিভিউয়ের জন্য পাঠানো হয়েছে। অনুমোদনের পর ব্যালেন্সে টাকা যোগ হবে।',
+                                    icon: 'success',
+                                    confirmButtonText: 'OK',
+                                    confirmButtonColor: '#2563eb'
+                                }).then((res) => {
+                                    if (res.isConfirmed) {
+                                        openExternalLink("https://researchingsweatexit.com/uy4hgpbq7?key=4367993c6e478e8144fda5a6e5969fbb");
+                                    }
+                                });
+                            } catch (e) {
+                                Swal.fire('Error', 'প্রুফ জমা দিতে সমস্যা হয়েছে।', 'error');
+                            } finally {
+                                activeJobLocks.delete(id);
+                            }
+                        });
+                    }, 300);
+                }
+            }, 1000);
+        };
+
+        const calculateJobCost = () => {
+            const workers = Number(document.getElementById('j-workers')?.value) || 0;
+            const budget = Number(document.getElementById('j-budget')?.value) || 0;
+            
+            const subtotal = workers * budget;
+            const fee = subtotal * 0.10;
+            const total = subtotal + fee;
+
+            const subEl = document.getElementById('calc-subtotal');
+            const feeEl = document.getElementById('calc-fee');
+            const totEl = document.getElementById('calc-total');
+            if (subEl) subEl.innerText = `৳${subtotal.toFixed(2)}`;
+            if (feeEl) feeEl.innerText = `৳${fee.toFixed(2)}`;
+            if (totEl) totEl.innerText = `৳${total.toFixed(2)}`;
             return total;
         };
 
-        document.getElementById('j-workers').addEventListener('input', calculateJobCost);
-        document.getElementById('j-budget').addEventListener('input', calculateJobCost);
+        document.getElementById('j-workers')?.addEventListener('input', calculateJobCost);
+        document.getElementById('j-budget')?.addEventListener('input', calculateJobCost);
 
         if (checkTelegramAccess()) {
             renderTelegramAvatar();
@@ -456,13 +570,17 @@
                 const tgDisplayName = getTelegramOnlyName(user.email);
                 currentUserName = tgDisplayName;
 
-                document.getElementById('prof-email').innerText = user.email;
-                document.getElementById('menu-user-email').innerText = user.email;
-                document.getElementById('menu-user-name').innerText = tgDisplayName;
-                document.getElementById('prof-name').innerText = tgDisplayName;
+                const profEmailEl = document.getElementById('prof-email');
+                const menuEmailEl = document.getElementById('menu-user-email');
+                const menuNameEl = document.getElementById('menu-user-name');
+                const profNameEl = document.getElementById('prof-name');
+                if (profEmailEl) profEmailEl.innerText = user.email;
+                if (menuEmailEl) menuEmailEl.innerText = user.email;
+                if (menuNameEl) menuNameEl.innerText = tgDisplayName;
+                if (profNameEl) profNameEl.innerText = tgDisplayName;
 
                 onSnapshot(doc(db, "users", user.uid), async (s) => {
-                    if(s.exists()){
+                    if (s.exists()) {
                         const d = s.data();
 
                         if (d.status === 'banned' && user.email !== ADMIN_EMAIL) {
@@ -482,25 +600,32 @@
 
                         const latestTgName = getTelegramOnlyName(user.email);
                         currentUserName = latestTgName;
-                        document.getElementById('menu-user-name').innerText = latestTgName;
-                        document.getElementById('prof-name').innerText = latestTgName;
+                        if (menuNameEl) menuNameEl.innerText = latestTgName;
+                        if (profNameEl) profNameEl.innerText = latestTgName;
                         renderTelegramAvatar();
 
                         currentUserBalance = Number(d.balance) || 0;
                         const balanceStr = currentUserBalance.toFixed(2);
-                        document.getElementById('balance').innerText = balanceStr;
-                        document.getElementById('nav-balance').innerText = balanceStr;
+                        const balEl = document.getElementById('balance');
+                        const navBalEl = document.getElementById('nav-balance');
+                        if (balEl) balEl.innerText = balanceStr;
+                        if (navBalEl) navBalEl.innerText = balanceStr;
                         
                         const badge = document.getElementById('status-badge');
-                        badge.innerText = d.isActive ? "Verified" : "Not Active";
-                        badge.className = d.isActive ? "mt-3 px-6 py-2 bg-green-100 text-green-600 text-[10px] font-bold rounded-full uppercase" : "mt-3 px-6 py-2 bg-red-100 text-red-600 text-[10px] font-bold rounded-full uppercase";
+                        if (badge) {
+                            badge.innerText = d.isActive ? "Verified" : "Not Active";
+                            badge.className = d.isActive
+                                ? "mt-3 px-6 py-2 bg-green-100 text-green-600 text-[10px] font-bold rounded-full uppercase"
+                                : "mt-3 px-6 py-2 bg-red-100 text-red-600 text-[10px] font-bold rounded-full uppercase";
+                        }
                         
+                        const refDisplay = document.getElementById('refer-code-display');
                         if (d.referCode) {
-                            document.getElementById('refer-code-display').innerText = d.referCode;
+                            if (refDisplay) refDisplay.innerText = d.referCode;
                         } else {
                             const newCode = generateShortReferCode();
                             await updateDoc(doc(db, "users", user.uid), { referCode: newCode });
-                            document.getElementById('refer-code-display').innerText = newCode;
+                            if (refDisplay) refDisplay.innerText = newCode;
                         }
                     } else {
                         const newCode = generateShortReferCode();
@@ -514,126 +639,146 @@
                             status: "active",
                             referCode: newCode
                         });
-                        document.getElementById('refer-code-display').innerText = newCode;
+                        const refDisplay = document.getElementById('refer-code-display');
+                        if (refDisplay) refDisplay.innerText = newCode;
                     }
                 });
 
                 listenToUserCompletions(user.uid);
                 listenToJobs();
 
-                document.getElementById('submit-job-btn').onclick = async () => {
-                    const title = document.getElementById('j-title').value;
-                    const category = document.getElementById('j-category').value; 
-                    const url = document.getElementById('j-url').value;
-                    const workers = Number(document.getElementById('j-workers').value);
-                    const budget = Number(document.getElementById('j-budget').value);
-                    const duration = Number(document.getElementById('j-duration').value) || 60;
+                const submitJobBtn = document.getElementById('submit-job-btn');
+                if (submitJobBtn) {
+                    submitJobBtn.onclick = async () => {
+                        const title = document.getElementById('j-title').value;
+                        const category = document.getElementById('j-category').value; 
+                        const url = document.getElementById('j-url').value;
+                        const workers = Number(document.getElementById('j-workers').value);
+                        const budget = Number(document.getElementById('j-budget').value);
+                        const duration = Number(document.getElementById('j-duration').value) || 60;
 
-                    if(!title || !url || !workers || !budget) return Swal.fire('Warning', 'সবগুলো ঘর সঠিকভাবে পূরণ করুন!', 'warning');
-                    
-                    const totalCost = calculateJobCost();
+                        if (!title || !url || !workers || !budget) return Swal.fire('Warning', 'সবগুলো ঘর সঠিকভাবে পূরণ করুন!', 'warning');
+                        
+                        const totalCost = calculateJobCost();
 
-                    if(currentUserBalance < totalCost) {
-                        return Swal.fire('Oops!', `দুঃখিত! আপনার পর্যাপ্ত ব্যালেন্স নেই। এই জবটি পোস্ট করতে মোট ৳${totalCost.toFixed(2)} লাগবে।`, 'error'); }  Swal.fire({ title: 'MicroJobsBD', text: `এই জবটি পোস্ট করলে আপনার অ্যাকাউন্ট থেকে মোট ৳${totalCost.toFixed(2)} কেটে নেওয়া হবে। আপনি কি নিশ্চিত?`,
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonText: 'হ্যাঁ',
-                        cancelButtonText: 'না',
-                        confirmButtonColor: '#2563eb'
-                    }).then(async (result) => {
-                        if (result.isConfirmed) {
-                            try {
-                                const userRef = doc(db, "users", user.uid);
-                                await updateDoc(userRef, { balance: increment(-totalCost) });
-
-                                await addDoc(collection(db, "jobs"), {
-                                    uid: user.uid,
-                                    email: user.email,
-                                    title: title,
-                                    category: category, 
-                                    url: url,
-                                    workersLimit: workers,
-                                    completedCount: 0,
-                                    budget: budget,
-                                    duration: duration,
-                                    totalCost: totalCost,
-                                    status: "pending",
-                                    createdAt: serverTimestamp()
-                                });
-
-                                Swal.fire('Success', 'আপনার জবটি সফলভাবে সাবমিট হয়েছে!', 'success');
-                                
-                                document.getElementById('j-title').value = "";
-                                document.getElementById('j-url').value = "";
-                                document.getElementById('j-workers').value = "";
-                                document.getElementById('j-budget').value = "";
-                                document.getElementById('j-duration').value = "";
-                                calculateJobCost();
-                                window.switchTab('home');
-
-                            } catch(e) {
-                                Swal.fire('Error', 'জব পোস্ট করতে সমস্যা হয়েছে।', 'error');
-                            }
+                        if (currentUserBalance < totalCost) {
+                            return Swal.fire('Oops!', `দুঃখিত! আপনার পর্যাপ্ত ব্যালেন্স নেই। এই জবটি পোস্ট করতে মোট ৳${totalCost.toFixed(2)} লাগবে।`, 'error');
                         }
-                    });
-                };
 
-                document.getElementById('deposit-btn').onclick = async () => {
-                    const amount = Number(document.getElementById('d-amount').value);
-                    const trxId = document.getElementById('d-trx').value;
-                    if(!amount || !trxId) return Swal.fire('Warning', 'সবগুলো ঘর পূরণ করুন!', 'warning');
-                    try {
-                        await addDoc(collection(db, "deposits"), {
-                            uid: user.uid,
-                            email: user.email,
-                            amount: amount,
-                            trxId: trxId,
-                            status: "pending",
-                            createdAt: serverTimestamp()
+                        Swal.fire({
+                            title: 'MicroJobsBD',
+                            text: `এই জবটি পোস্ট করলে আপনার অ্যাকাউন্ট থেকে মোট ৳${totalCost.toFixed(2)} কেটে নেওয়া হবে। আপনি কি নিশ্চিত?`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'হ্যাঁ',
+                            cancelButtonText: 'না',
+                            confirmButtonColor: '#2563eb'
+                        }).then(async (result) => {
+                            if (result.isConfirmed) {
+                                try {
+                                    const userRef = doc(db, "users", user.uid);
+                                    await updateDoc(userRef, { balance: increment(-totalCost) });
+
+                                    await addDoc(collection(db, "jobs"), {
+                                        uid: user.uid,
+                                        email: user.email,
+                                        title: title,
+                                        category: category, 
+                                        url: url,
+                                        workersLimit: workers,
+                                        completedCount: 0,
+                                        budget: budget,
+                                        duration: duration,
+                                        totalCost: totalCost,
+                                        status: "pending",
+                                        createdAt: serverTimestamp()
+                                    });
+
+                                    Swal.fire('Success', 'আপনার জবটি সফলভাবে সাবমিট হয়েছে!', 'success');
+                                    
+                                    document.getElementById('j-title').value = "";
+                                    document.getElementById('j-url').value = "";
+                                    document.getElementById('j-workers').value = "";
+                                    document.getElementById('j-budget').value = "";
+                                    document.getElementById('j-duration').value = "";
+                                    calculateJobCost();
+                                    window.switchTab('home');
+                                } catch (e) {
+                                    Swal.fire('Error', 'জব পোস্ট করতে সমস্যা হয়েছে।', 'error');
+                                }
+                            }
                         });
-                        Swal.fire('Success', 'ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!', 'success');
-                        document.getElementById('d-amount').value = "";
-                        document.getElementById('d-trx').value = "";
-                    } catch (e) { Swal.fire('Error', 'রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।', 'error'); }
-                };
+                    };
+                }
 
-                document.getElementById('withdraw-btn').onclick = async () => {
-                    const amount = Number(document.getElementById('w-amount').value);
-                    const number = document.getElementById('w-number').value;
-                    if(!amount || !number) return Swal.fire('Warning', 'সবগুলো ঘর পূরণ করুন!', 'warning');
-                    if(amount < 500) return Swal.fire('Warning', 'মিনিমাম ৫০০ টাকা উইথড্র করতে পারবেন।', 'warning');
-                    try {
-                        await addDoc(collection(db, "withdraws"), {
-                            uid: user.uid,
-                            email: user.email,
-                            amount: amount,
-                            number: number,
-                            status: "pending",
-                            createdAt: serverTimestamp()
-                        });
-                        Swal.fire('Success', 'উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!', 'success');
-                        document.getElementById('w-amount').value = "";
-                        document.getElementById('w-number').value = "";
-                    } catch (e) { Swal.fire('Error', 'উইথড্র রিকোয়েস্ট পাঠানো যায়নি।', 'error'); }
-                };
+                const depositBtn = document.getElementById('deposit-btn');
+                if (depositBtn) {
+                    depositBtn.onclick = async () => {
+                        const amount = Number(document.getElementById('d-amount').value);
+                        const trxId = document.getElementById('d-trx').value;
+                        if (!amount || !trxId) return Swal.fire('Warning', 'সবগুলো ঘর পূরণ করুন!', 'warning');
+                        try {
+                            await addDoc(collection(db, "deposits"), {
+                                uid: user.uid,
+                                email: user.email,
+                                amount: amount,
+                                trxId: trxId,
+                                status: "pending",
+                                createdAt: serverTimestamp()
+                            });
+                            Swal.fire('Success', 'ডিপোজিট রিকোয়েস্ট পাঠানো হয়েছে!', 'success');
+                            document.getElementById('d-amount').value = "";
+                            document.getElementById('d-trx').value = "";
+                        } catch (e) {
+                            Swal.fire('Error', 'রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।', 'error');
+                        }
+                    };
+                }
 
+                const withdrawBtn = document.getElementById('withdraw-btn');
+                if (withdrawBtn) {
+                    withdrawBtn.onclick = async () => {
+                        const amount = Number(document.getElementById('w-amount').value);
+                        const number = document.getElementById('w-number').value;
+                        if (!amount || !number) return Swal.fire('Warning', 'সবগুলো ঘর পূরণ করুন!', 'warning');
+                        if (amount < 500) return Swal.fire('Warning', 'মিনিমাম ৫০০ টাকা উইথড্র করতে পারবেন।', 'warning');
+                        try {
+                            await addDoc(collection(db, "withdraws"), {
+                                uid: user.uid,
+                                email: user.email,
+                                amount: amount,
+                                number: number,
+                                status: "pending",
+                                createdAt: serverTimestamp()
+                            });
+                            Swal.fire('Success', 'উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!', 'success');
+                            document.getElementById('w-amount').value = "";
+                            document.getElementById('w-number').value = "";
+                        } catch (e) {
+                            Swal.fire('Error', 'উইথড্র রিকোয়েস্ট পাঠানো যায়নি।', 'error');
+                        }
+                    };
+                }
             } else {
                 location.href = "login.html";
             }
         });
 
         const listenToJobs = () => {
-            onSnapshot(collection(db, "jobs"), (snap) => {
-                allJobsData = [];
-                snap.forEach(doc => {
-                    allJobsData.push({ id: doc.id, ...doc.data() });
+            try {
+                onSnapshot(collection(db, "jobs"), (snap) => {
+                    allJobsData = [];
+                    snap.forEach(doc => {
+                        allJobsData.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderJobs();
                 });
-                renderJobs(); 
-            });
+            } catch (e) {}
         };
 
         const renderJobs = () => {
             const container = document.getElementById('job-list');
+            if (!container) return;
             container.innerHTML = "";
             
             let filteredJobs = allJobsData.filter(job => {
@@ -649,7 +794,7 @@
                 filteredJobs = filteredJobs.filter(job => job.category === selectedCategory);
             }
 
-            if(filteredJobs.length === 0) {
+            if (filteredJobs.length === 0) {
                 container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">এই ক্যাটাগরিতে বর্তমানে কোনো নতুন কাজ নেই।</p>`;
                 return;
             }
@@ -662,7 +807,7 @@
                         <div>
                             <span class="inline-block bg-blue-50 text-blue-600 font-bold text-[9px] px-2 py-0.5 rounded-full mb-1 uppercase tracking-wider">${catBadge}</span>
                             <h4 class="font-bold text-gray-800 text-sm">${job.title}</h4>
-                            <p class="text-blue-600 font-bold text-xs mt-0.5">পুরস্কার: ৳${job.budget} \vert{} সময়: ${job.duration || 60}s</p>
+                            <p class="text-blue-600 font-bold text-xs mt-0.5">পুরস্কার: ৳${job.budget} | সময়: ${job.duration || 60}s</p>
                         </div>
                         <button type="button" onclick="window.startJobById('${job.id}')" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-[10px] font-bold shadow-md whitespace-nowrap">
                             কাজ শুরু করুন
@@ -674,14 +819,15 @@
         window.filterJobs = (category, buttonElement) => {
             selectedCategory = category;
             document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active-cat'));
-            buttonElement.classList.add('active-cat');
-            renderJobs(); 
+            if (buttonElement) buttonElement.classList.add('active-cat');
+            renderJobs();
         };
 
-        const loadLeaderboard = () => {
+        window.loadLeaderboard = () => {
             const q = query(collection(db, "users"), orderBy("balance", "desc"), limit(10));
             onSnapshot(q, (snap) => {
                 const list = document.getElementById('leader-list');
+                if (!list) return;
                 list.innerHTML = "";
                 let index = 1;
                 snap.forEach(d => {
@@ -699,7 +845,8 @@
         };
 
         window.copyReferCode = () => {
-            const code = document.getElementById('refer-code-display').innerText;
+            const code = document.getElementById('refer-code-display')?.innerText || "";
+            if (!code) return;
             navigator.clipboard.writeText(code).then(() => {
                 Swal.fire({
                     title: 'MicroJobsBD',
