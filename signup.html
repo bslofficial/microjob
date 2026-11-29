@@ -3,69 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Signup - MicroJobs BD</title>
+    <title>MicroJobsBD - সাইনআপ করুন</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
-        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; }
-        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 2rem !important; }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f1f5f9;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .swal2-popup {
+            font-family: 'Hind Siliguri', sans-serif !important;
+            border-radius: 2rem !important;
+        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
-    <div class="max-w-md w-full bg-white p-8 rounded-[2.5rem] shadow-xl border border-gray-100">
-        <div class="text-center mb-6">
-            <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg shadow-blue-100">
-                <i class="fas fa-user-plus"></i>
+<body class="flex flex-col min-h-screen">
+
+    <header class="bg-blue-600 text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+        <span class="font-bold text-lg tracking-wide">MicroJobsBD</span>
+        <span class="text-[11px] bg-blue-500/60 px-3 py-1 rounded-full border border-white/20">
+            নতুন একাউন্ট
+        </span>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[2rem] shadow-xl border border-slate-100 p-7 space-y-5">
+
+            <div class="text-center space-y-1.5">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-lg shadow-blue-600/25">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">সাইনআপ করুন</h1>
+                <p class="text-xs text-gray-500">নতুন একাউন্ট তৈরি করে কাজ শুরু করুন</p>
             </div>
-            <h2 class="text-2xl font-bold text-gray-800">নতুন অ্যাকাউন্ট</h2>
-            <p class="text-gray-400 text-sm mt-1">আজই জয়েন করে আয় করা শুরু করুন</p>
+
+            <form id="signup-form" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 ml-1">নাম</label>
+                    <input id="signup-name" type="text" required placeholder="আপনার নাম"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 ml-1">ইমেইল</label>
+                    <input id="signup-email" type="email" required placeholder="example@mail.com"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 ml-1">পাসওয়ার্ড</label>
+                    <input id="signup-password" type="password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষর"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1 ml-1">রেফার কোড (ঐচ্ছিক)</label>
+                    <input id="signup-refer" type="text" placeholder="যেমন: AB12CD"
+                        class="w-full p-3.5 bg-gray-100 rounded-xl text-sm uppercase outline-none focus:bg-gray-50 focus:ring-2 focus:ring-blue-500/30">
+                </div>
+
+                <button type="submit" id="signup-btn"
+                    class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white py-3.5 rounded-2xl font-bold text-sm shadow-md shadow-blue-600/20 transition">
+                    একাউন্ট তৈরি করুন
+                </button>
+            </form>
+
+            <p class="text-center text-xs text-gray-500 pt-1">
+                ইতিমধ্যে একাউন্ট আছে?
+                <a href="login.html" class="text-blue-600 font-bold hover:underline">লগইন করুন</a>
+            </p>
         </div>
-
-        <div class="space-y-4">
-            <input id="name" type="text" placeholder="আপনার পুরো নাম" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-500 transition text-sm">
-            <input id="email" type="email" placeholder="ইমেইল এড্রেস" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-500 transition text-sm">
-            <input id="password" type="password" placeholder="পাসওয়ার্ড (মিনিমাম ৬ ডিজিট)" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none focus:border-blue-500 transition text-sm">
-            
-            <!-- 🎁 রেফার কোড ইনপুট বক্স (ঐচ্ছিক) -->
-            <div class="relative">
-                <input id="refer-code" type="text" placeholder="রেফার কোড (যদি থাকে)" class="w-full p-4 bg-purple-50/50 text-purple-700 font-semibold border border-purple-100 rounded-2xl outline-none focus:border-purple-500 transition text-sm uppercase placeholder:normal-case">
-                <i class="fas fa-gift text-purple-400 absolute right-4 top-4.5"></i>
-            </div>
-
-            <button id="signup-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg active:scale-95 transition mt-2">অ্যাকাউন্ট তৈরি করুন</button>
-        </div>
-
-        <p class="text-center mt-6 text-gray-500 text-sm">
-            অলরেডি অ্যাকাউন্ট আছে? <a href="login.html" class="text-blue-600 font-bold">লগইন করুন</a>
-        </p>
-    </div>
+    </main>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, updateDoc, collection, query, where, getDocs, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { getAuth, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { auth, db } from "./firebaseconfig.js";
+        import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { doc, setDoc, collection, query, where, getDocs, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyANRqR887AfhoW4GxInZHH9J3YYWCfnjs0",
-            authDomain: "microjobs-b9d90.firebaseapp.com",
-            projectId: "microjobs-b9d90",
-            storageBucket: "microjobs-b9d90.firebasestorage.app",
-            messagingSenderId: "1006928193385",
-            appId: "1:1006928193385:web:d4b5cc1911abda6ff53ff8"
-        };
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // অলরেডি লগইন থাকলে মেইন ড্যাশবোর্ডে রিডাইরেক্ট করবে
-        onAuthStateChanged(auth, (user) => {
-            if (user) { window.location.href = "index.html"; }
-        });
-
-        // 🎲 ৬ সংখ্যার ইউনিক কোড জেনারেটর
         function generateShortReferCode() {
             const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             let code = '';
@@ -75,114 +100,77 @@
             return code;
         }
 
-        // 👥 ৬ লেভেল বোনাস বন্টন প্রসেস
-        async function distributeMultiLevelBonus(referredByUid) {
-            // লেভেল ডিস্ট্রিবিউশন চার্ট: 
-            // Level 1 = 10 টাকা, Level 2 = 2 টাকা, Level 3 = 1 টাকা, Level 4 = 1 টাকা, Level 5 = 0.5 টাকা, Level 6 = 0.5 টাকা
-            const levelBonuses = [10, 2, 1, 1, 0.5, 0.5]; 
-            let currentParentUid = referredByUid;
+        async function resolveReferrerUid(rawCode) {
+            const cleaned = (rawCode || "").trim().toUpperCase();
+            if (!cleaned) return null;
 
-            for (let i = 0; i < levelBonuses.length; i++) {
-                if (!currentParentUid) break; // আপলাইনে আর কেউ না থাকলে লুপ স্টপ হবে
-
-                const parentRef = doc(db, "users", currentParentUid);
-                const parentSnap = await getDoc(parentRef);
-
-                if (parentSnap.exists()) {
-                    const parentData = parentSnap.data();
-                    const bonusAmount = levelBonuses[i];
-
-                    // আপলাইনের ব্যালেন্স বৃদ্ধি করা
-                    await updateDoc(parentRef, {
-                        balance: increment(bonusAmount)
-                    });
-
-                    // চেইনের পরবর্তী উপরের লেভেলের প্যারেন্টকে ট্র্যাক করা
-                    currentParentUid = parentData.referredBy || null; 
-                } else {
-                    break;
-                }
+            const q = query(collection(db, "users"), where("referCode", "==", cleaned), limit(1));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+                return snap.docs[0].id;
             }
+            return null;
         }
 
-        // সাইনআপ বাটন ক্লিক লজিক
-        document.getElementById('signup-btn').onclick = async () => {
-            const name = document.getElementById('name').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const pass = document.getElementById('password').value;
-            const inputRefCode = document.getElementById('refer-code').value.trim().toUpperCase();
+        document.getElementById("signup-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
 
-            if(!name || !email || !pass) {
-                return Swal.fire('Warning', 'সবগুলো ঘর সঠিকভাবে পূরণ করুন!', 'warning');
-            }
-            if(pass.length < 6) {
-                return Swal.fire('Warning', 'পাসওয়ার্ড অবশ্যই কমপক্ষে ৬ ডিজিটের হতে হবে!', 'warning');
-            }
+            const btn = document.getElementById("signup-btn");
+            const nameInput = document.getElementById("signup-name").value.trim();
+            const email = document.getElementById("signup-email").value.trim();
+            const password = document.getElementById("signup-password").value;
+            const rawReferCode = document.getElementById("signup-refer").value;
+
+            const tgUser = tg?.initDataUnsafe?.user;
+            const tgFullName = tgUser
+                ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || (tgUser.username ? `@${tgUser.username}` : "")
+                : "";
+            const finalName = tgFullName || nameInput || email.split("@")[0];
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> অপেক্ষা করুন...`;
 
             try {
-                // ১. যদি ইউজার কোনো রেফার কোড ইনপুট দিয়ে থাকেন, তবে আগে সেটি চেক করা হবে
-                let finalReferredByUid = null;
-                let initialBalance = 0;
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const referrerUid = await resolveReferrerUid(rawReferCode);
+                const newReferCode = generateShortReferCode();
 
-                if (inputRefCode !== "") {
-                    const q = query(collection(db, "users"), where("referCode", "==", inputRefCode));
-                    const querySnapshot = await getDocs(q);
-
-                    if (!querySnapshot.empty) {
-                        // কোডটি সঠিক হলে রেফারারের মেইন UID নেওয়া হলো
-                        const referrerDoc = querySnapshot.docs[0];
-                        finalReferredByUid = referrerDoc.id;
-                        
-                        // নতুন ইউজার কোড ব্যবহার করার কারণে ৫ টাকা সাইন-আপ বোনাস পেলেন
-                        initialBalance = 5;
-                    } else {
-                        // কোড ভুল হলে রেজিস্ট্রেশন প্রসেস থামিয়ে দেওয়া হবে যাতে ইউজার সঠিক কোড দিতে পারেন
-                        return Swal.fire('ভুল কোড!', 'আপনার দেওয়া রেফার কোডটি সঠিক নয়। দয়া করে সঠিক কোড দিন অথবা ঘরটি খালি রাখুন।', 'error');
-                    }
-                }
-
-                // ২. ফায়ারবেস অথেনটিকেশনে নতুন ইউজার তৈরি করা
-                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-                const user = userCredential.user;
-
-                // ৩. যদি রেফার কোড সফলভাবে ম্যাচ করে থাকে, তবে আপলাইনের ৬ লেভেলে কমিশন পাঠানো
-                if (finalReferredByUid) {
-                    await distributeMultiLevelBonus(finalReferredByUid);
-                }
-
-                // ৪. নতুন ইউজারের জন্য নিজস্ব ৬ ডিজিটের ইউনিক কোড জেনারেট করা
-                const myNewReferCode = generateShortReferCode();
-
-                // ৫. ফায়ারবেস Firestore-এর "users" কালেকশনে ডেটা সেভ করা
-                await setDoc(doc(db, "users", user.uid), {
-                    name: name,
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    name: finalName,
                     email: email,
-                    balance: initialBalance,
+                    telegramId: tgUser?.id || null,
+                    balance: 0,
+                    referralEarnings: 0,
                     isActive: false,
-                    referCode: myNewReferCode,
-                    referredBy: finalReferredByUid, // ভবিষ্যৎ জেনারেশন ট্র্যাকিং এর জন্য প্যারেন্ট আইডি সেভ রাখা হলো
-                    createdAt: new Date()
+                    role: "user",
+                    status: "active",
+                    referCode: newReferCode,
+                    referredBy: referrerUid && referrerUid !== cred.user.uid ? referrerUid : null,
+                    createdAt: serverTimestamp()
                 });
 
-                Swal.fire({
-                    title: 'সফল রেজিস্ট্রেশন!',
-                    text: initialBalance > 0 ? 'আপনার অ্যাকাউন্ট তৈরি হয়েছে এবং আপনি ৫ টাকা বোনাস পেয়েছেন!' : 'আপনার অ্যাকাউন্টটি সফলভাবে তৈরি হয়েছে!',
-                    icon: 'success',
-                    confirmButtonText: 'ড্যাশবোর্ডে যান',
-                    confirmButtonColor: '#2563eb'
-                }).then(() => {
-                    window.location.href = "index.html";
+                await Swal.fire({
+                    title: "সফল!",
+                    text: "আপনার একাউন্ট তৈরি হয়েছে।",
+                    icon: "success",
+                    confirmButtonText: "OK",
+                    confirmButtonColor: "#2563eb"
                 });
 
-            } catch (error) {
-                console.error(error);
-                if (error.code === 'auth/email-already-in-use') {
-                    Swal.fire('Error', 'এই ইমেইলটি দিয়ে ইতিমধ্যে অ্যাকাউন্ট তৈরি করা আছে!', 'error');
-                } else {
-                    Swal.fire('Error', 'অ্যাকাউন্ট তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 'error');
+                window.location.replace("index.html");
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = "একাউন্ট তৈরি করুন";
+
+                let msg = "সাইনআপ করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+                if (err.code === "auth/email-already-in-use") {
+                    msg = "এই ইমেইল দিয়ে ইতিমধ্যে একাউন্ট রয়েছে।";
+                } else if (err.code === "auth/weak-password") {
+                    msg = "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
                 }
+                Swal.fire("ব্যর্থ", msg, "error");
             }
-        };
+        });
     </script>
 </body>
 </html>
