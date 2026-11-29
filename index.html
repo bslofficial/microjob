@@ -9,25 +9,45 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
-        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
-        .active-tab { color: #2563eb !important; font-weight: bold; }
-        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 220px, #f8fafc 100%);
+            color: #0f172a;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .active-tab { color: #2563eb !important; font-weight: 700; }
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
         .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        #side-menu { transition: transform 0.3s ease-in-out; }
-        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 2rem !important; }
-        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        #side-menu { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 1.75rem !important; }
+
+        .quick-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .quick-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.14);
+        }
+        .quick-card:active {
+            transform: scale(0.97);
+        }
+
         .ad-container {
             display: flex;
             justify-content: center;
             align-items: center;
             width: 100%;
             max-width: 100%;
-            min-height: 54px;
+            min-height: 56px;
             max-height: 76px;
             overflow: hidden;
-            margin: 8px 0;
+            margin: 6px 0;
             padding: 4px;
             box-sizing: border-box;
         }
@@ -38,136 +58,140 @@
             height: auto !important;
             display: block;
         }
-        
+
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .category-btn.active-cat { background-color: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+        .category-btn.active-cat {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
+        }
     </style>
 </head>
 <body class="pb-24">
 
-    <header class="bg-blue-600 text-white p-4 shadow-lg sticky top-0 z-50 flex justify-between items-center">
+    <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white px-4 py-3.5 shadow-md sticky top-0 z-50 flex justify-between items-center">
         <div class="flex items-center gap-3">
-            <button type="button" onclick="window.toggleMenu()" class="text-xl active:scale-90 transition"><i class="fas fa-bars"></i></button>
-            <h1 class="font-bold text-lg">MicroJobs BD</h1>
-        </div>
-        <div class="flex items-center gap-3">
-            <div class="bg-blue-500/50 px-3 py-1 rounded-full border border-white/20">
-                <span class="text-xs font-bold">৳<span id="nav-balance">0.00</span></span>
+            <button type="button" onclick="window.toggleMenu()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-base active:scale-90 transition">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div>
+                <h1 class="font-bold text-base leading-tight tracking-tight">MicroJobs BD</h1>
+                <p class="text-[10px] text-blue-100/90">Smart Earning Platform</p>
             </div>
-            <button type="button" onclick="window.switchTab('profile')" class="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center border border-white/30 overflow-hidden">
+        </div>
+        <div class="flex items-center gap-2.5">
+            <div class="bg-white/15 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/25 shadow-inner">
+                <span class="text-xs font-bold tracking-wide">৳<span id="nav-balance">0.00</span></span>
+            </div>
+            <button type="button" onclick="window.switchTab('profile')" class="w-9 h-9 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center border border-white/35 overflow-hidden transition">
                 <i id="nav-icon" class="fas fa-user text-sm"></i>
             </button>
         </div>
     </header>
 
-    <div id="menu-overlay" onclick="window.toggleMenu()" class="fixed inset-0 bg-black/50 hidden z-[55]"></div>
-    <div id="side-menu" class="fixed inset-y-0 left-0 w-72 bg-white shadow-2xl z-[60] transform -translate-x-full overflow-y-auto">
-        <div class="p-6 bg-blue-600 text-white">
-            <h2 class="text-xl font-bold" id="menu-user-name">ইউজার নাম</h2>
-            <p class="text-xs opacity-70 mt-1" id="menu-user-email">Loading...</p>
+    <div id="menu-overlay" onclick="window.toggleMenu()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] hidden z-[55]"></div>
+    <div id="side-menu" class="fixed inset-y-0 left-0 w-72 bg-white shadow-2xl z-[60] transform -translate-x-full overflow-y-auto rounded-r-3xl">
+        <div class="p-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+            <h2 class="text-lg font-bold" id="menu-user-name">ইউজার নাম</h2>
+            <p class="text-xs text-blue-100/80 mt-0.5 truncate" id="menu-user-email">Loading...</p>
         </div>
-        <nav class="p-4 space-y-1">
-            <button type="button" onclick="window.switchTab('home')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-home text-blue-600"></i> Home
+        <nav class="p-3.5 space-y-1">
+            <button type="button" onclick="window.switchTab('home')" class="w-full text-left px-4 py-3.5 hover:bg-blue-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-home text-blue-600 w-4"></i> Home
             </button>
-            <button type="button" onclick="window.switchTab('postjob')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-plus-circle text-blue-600"></i> Post A Job
+            <button type="button" onclick="window.switchTab('postjob')" class="w-full text-left px-4 py-3.5 hover:bg-blue-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-plus-circle text-blue-600 w-4"></i> Post A Job
             </button>
-            <button type="button" onclick="window.openDepositTab()" class="w-full text-left p-4 hover:bg-emerald-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-plus-circle text-emerald-600"></i> Deposit
+            <button type="button" onclick="window.openDepositTab()" class="w-full text-left px-4 py-3.5 hover:bg-emerald-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-coins text-emerald-600 w-4"></i> Deposit
             </button>
-            <button type="button" onclick="window.switchTab('wallet')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-wallet text-green-500"></i> Wallet / Deposit
+            <button type="button" onclick="window.switchTab('wallet')" class="w-full text-left px-4 py-3.5 hover:bg-green-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-wallet text-green-600 w-4"></i> Wallet / Deposit
             </button>
-            <button type="button" onclick="window.switchTab('history')" class="w-full text-left p-4 hover:bg-cyan-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-history text-cyan-600"></i> History
+            <button type="button" onclick="window.switchTab('history')" class="w-full text-left px-4 py-3.5 hover:bg-cyan-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-history text-cyan-600 w-4"></i> History
             </button>
-            <button type="button" onclick="window.switchTab('leaderboard')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-trophy text-yellow-500"></i> Leaderboard
+            <button type="button" onclick="window.switchTab('leaderboard')" class="w-full text-left px-4 py-3.5 hover:bg-amber-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-trophy text-amber-500 w-4"></i> Leaderboard
             </button>
-            <button type="button" onclick="window.switchTab('refer')" class="w-full text-left p-4 hover:bg-blue-50 rounded-2xl flex items-center gap-4 transition text-gray-700">
-                <i class="fas fa-gift text-purple-500"></i> Refer & Earn
+            <button type="button" onclick="window.switchTab('refer')" class="w-full text-left px-4 py-3.5 hover:bg-purple-50 rounded-2xl flex items-center gap-3.5 transition text-slate-700 text-sm font-medium">
+                <i class="fas fa-gift text-purple-600 w-4"></i> Refer & Earn
             </button>
-            <hr class="my-4 opacity-50">
-            <button type="button" onclick="window.handleLogout()" class="w-full text-left p-4 text-red-500 font-bold hover:bg-red-50 rounded-2xl flex items-center gap-4 transition">
-                <i class="fas fa-sign-out-alt"></i> Logout
+            <hr class="my-3 border-slate-100">
+            <button type="button" onclick="window.handleLogout()" class="w-full text-left px-4 py-3.5 text-rose-600 font-bold hover:bg-rose-50 rounded-2xl flex items-center gap-3.5 transition text-sm">
+                <i class="fas fa-sign-out-alt w-4"></i> Logout
             </button>
         </nav>
     </div>
 
-    <main class="max-w-md mx-auto p-4 mt-2">
+    <main class="max-w-md mx-auto p-4 space-y-4">
         
         <div id="home-tab" class="tab-content active space-y-4">
             <div class="grid grid-cols-2 gap-3">
-                <button type="button" onclick="window.switchTab('postjob')"
-                    class="bg-white hover:bg-blue-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.switchTab('postjob')" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0 border border-blue-100">
                         <i class="fas fa-bullhorn"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">Post Job</p>
-                        <p class="text-[10px] text-gray-500">নতুন কাজ দিন</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">Post Job</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">নতুন কাজ দিন</p>
                     </div>
                 </button>
 
-                <button type="button" onclick="window.openDepositTab()"
-                    class="bg-white hover:bg-emerald-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.openDepositTab()" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0 border border-emerald-100">
                         <i class="fas fa-plus-circle"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">Deposit</p>
-                        <p class="text-[10px] text-gray-500">ব্যালেন্স যোগ করুন</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">Deposit</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">ব্যালেন্স যোগ</p>
                     </div>
                 </button>
 
-                <button type="button" onclick="window.switchTab('wallet')"
-                    class="bg-white hover:bg-green-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.switchTab('wallet')" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-base shrink-0 border border-teal-100">
                         <i class="fas fa-wallet"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">Wallet</p>
-                        <p class="text-[10px] text-gray-500">ডিপোজিট / উইথড্র</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">Wallet</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">ডিপোজিট / উইথড্র</p>
                     </div>
                 </button>
 
-                <button type="button" onclick="window.switchTab('history')"
-                    class="bg-white hover:bg-cyan-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.switchTab('history')" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-base shrink-0 border border-cyan-100">
                         <i class="fas fa-history"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">History</p>
-                        <p class="text-[10px] text-gray-500">কাজ ও লেনদেন হিস্টরি</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">History</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">কাজ ও লেনদেন</p>
                     </div>
                 </button>
 
-                <button type="button" onclick="window.switchTab('refer')"
-                    class="bg-white hover:bg-purple-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.switchTab('refer')" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-base shrink-0 border border-purple-100">
                         <i class="fas fa-gift"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">Refer & Earn</p>
-                        <p class="text-[10px] text-gray-500">৬ লেভেল কমিশন</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">Refer & Earn</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">৬ লেভেল কমিশন</p>
                     </div>
                 </button>
 
-                <button type="button" onclick="window.switchTab('leaderboard')"
-                    class="bg-white hover:bg-amber-50 active:scale-95 p-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-3 transition text-left">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                <button type="button" onclick="window.switchTab('leaderboard')" class="quick-card p-3.5 rounded-2xl flex items-center gap-3 text-left">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base shrink-0 border border-amber-100">
                         <i class="fas fa-trophy"></i>
                     </div>
-                    <div>
-                        <p class="font-bold text-gray-800 text-sm">Leaderboard</p>
-                        <p class="text-[10px] text-gray-500">টপ আর্নার লিস্ট</p>
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 text-sm leading-snug truncate">Leaderboard</p>
+                        <p class="text-[11px] text-slate-500 leading-tight truncate">টপ আর্নার লিস্ট</p>
                     </div>
                 </button>
             </div>
 
-            <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100">
+            <div class="ad-container rounded-2xl shadow-sm bg-white border border-slate-200/80">
                 <script>
                     atOptions = {
                         'key' : '61a6dd9464e05093404bdc74b6f80ff1',
@@ -180,36 +204,39 @@
                 <script src="https://researchingsweatexit.com/61a6dd9464e05093404bdc74b6f80ff1/invoke.js"></script>
             </div>
 
-            <div class="space-y-3">
-                <h3 class="font-bold text-gray-800 px-1 flex items-center gap-2">
-                    <span class="w-2 h-6 bg-blue-600 rounded-full"></span> আপনার জন্য কাজ:
-                </h3>
+            <div class="space-y-3 pt-1">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <span class="w-1.5 h-5 bg-blue-600 rounded-full"></span> আপনার জন্য কাজ
+                    </h3>
+                    <span class="text-[11px] text-slate-400 font-medium">প্রুফ জমা দিন</span>
+                </div>
                 
-                <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-                    <button type="button" onclick="window.filterJobs('all', this)" class="category-btn active-cat px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🔥 All</button>
-                    <button type="button" onclick="window.filterJobs('youtube', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📹 YouTube</button>
-                    <button type="button" onclick="window.filterJobs('website', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">🌐 Website</button>
-                    <button type="button" onclick="window.filterJobs('facebook', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">📘 Facebook</button>
-                    <button type="button" onclick="window.filterJobs('telegram', this)" class="category-btn px-5 py-2 bg-white border border-gray-200 text-gray-600 font-semibold text-xs rounded-full transition whitespace-nowrap active:scale-95">✈️ Telegram</button>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 px-0.5">
+                    <button type="button" onclick="window.filterJobs('all', this)" class="category-btn active-cat px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold text-xs rounded-full transition whitespace-nowrap">🔥 All</button>
+                    <button type="button" onclick="window.filterJobs('youtube', this)" class="category-btn px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold text-xs rounded-full transition whitespace-nowrap">📹 YouTube</button>
+                    <button type="button" onclick="window.filterJobs('website', this)" class="category-btn px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold text-xs rounded-full transition whitespace-nowrap">🌐 Website</button>
+                    <button type="button" onclick="window.filterJobs('facebook', this)" class="category-btn px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold text-xs rounded-full transition whitespace-nowrap">📘 Facebook</button>
+                    <button type="button" onclick="window.filterJobs('telegram', this)" class="category-btn px-4 py-2 bg-white border border-slate-200 text-slate-600 font-semibold text-xs rounded-full transition whitespace-nowrap">✈️ Telegram</button>
                 </div>
             </div>
 
-            <div id="job-list" class="space-y-4"></div>
+            <div id="job-list" class="space-y-3"></div>
         </div>
 
-        <div id="postjob-tab" class="tab-content space-y-6">
-            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100">
-                <h2 class="font-bold text-blue-600 flex items-center gap-2 mb-2 uppercase text-xs tracking-wider"><i class="fas fa-bullhorn"></i> নতুন জব পোস্ট করুন</h2>
-                <p class="text-[11px] text-gray-500 mb-5">সঠিক তথ্য দিন। প্রতিটি জব এডমিন ভেরিফাই করার পর লাইভ হবে।</p>
+        <div id="postjob-tab" class="tab-content space-y-5">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
+                <h2 class="font-bold text-blue-600 flex items-center gap-2 mb-1.5 uppercase text-xs tracking-wider"><i class="fas fa-bullhorn"></i> নতুন জব পোস্ট করুন</h2>
+                <p class="text-xs text-slate-500 mb-5">সঠিক তথ্য দিন। প্রতিটি জব অ্যাডমিন অনুমোদনের পর লাইভ হবে।</p>
                 
                 <div class="space-y-4">
                     <div>
-                        <label class="text-xs font-bold text-gray-600 ml-1">জবের শিরোনাম (Title)</label>
-                        <input id="j-title" type="text" placeholder="উদা: Youtube Channel Subscribe" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1">
+                        <label class="text-xs font-bold text-slate-700 ml-1">জবের শিরোনাম (Title)</label>
+                        <input id="j-title" type="text" placeholder="উদা: Youtube Channel Subscribe" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 transition">
                     </div>
                     <div>
-                        <label class="text-xs font-bold text-gray-600 ml-1">কাজের ক্যাটাগরি সিলেক্ট করুন</label>
-                        <select id="j-category" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1 text-gray-700 font-medium">
+                        <label class="text-xs font-bold text-slate-700 ml-1">কাজের ক্যাটাগরি</label>
+                        <select id="j-category" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 text-slate-700 font-medium transition">
                             <option value="youtube">YouTube Job</option>
                             <option value="website">Website Visit</option>
                             <option value="facebook">Facebook Like/Follow</option>
@@ -217,101 +244,101 @@
                         </select>
                     </div>
                     <div>
-                        <label class="text-xs font-bold text-gray-600 ml-1">কাজের লিঙ্ক (URL)</label>
-                        <input id="j-url" type="url" placeholder="https://example.com" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1">
+                        <label class="text-xs font-bold text-slate-700 ml-1">কাজের লিঙ্ক (URL)</label>
+                        <input id="j-url" type="url" placeholder="https://example.com" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 transition">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="text-xs font-bold text-gray-600 ml-1">কর্মী সংখ্যা (Worker Limit)</label>
-                            <input id="j-workers" type="number" placeholder="উদা: 100" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1">
+                            <label class="text-xs font-bold text-slate-700 ml-1">কর্মী সংখ্যা</label>
+                            <input id="j-workers" type="number" placeholder="উদা: 100" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 transition">
                         </div>
                         <div>
-                            <label class="text-xs font-bold text-gray-600 ml-1">প্রতি কাজের বাজেট (৳)</label>
-                            <input id="j-budget" type="number" step="0.1" placeholder="উদা: 2.50" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1">
+                            <label class="text-xs font-bold text-slate-700 ml-1">প্রতি কাজের বাজেট (৳)</label>
+                            <input id="j-budget" type="number" step="0.1" placeholder="উদা: 2.50" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 transition">
                         </div>
                     </div>
                     <div>
-                        <label class="text-xs font-bold text-gray-600 ml-1">টাইমার সেকেন্ড (Duration)</label>
-                        <input id="j-duration" type="number" placeholder="ডিফল্ট ৬০ সেকেন্ড" class="w-full p-4 bg-gray-50 rounded-2xl border outline-none text-sm mt-1">
+                        <label class="text-xs font-bold text-slate-700 ml-1">টাইমার সেকেন্ড (Duration)</label>
+                        <input id="j-duration" type="number" placeholder="ডিফল্ট ৬০ সেকেন্ড" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white outline-none text-sm mt-1 transition">
                     </div>
                     
-                    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100 text-xs text-blue-800 space-y-1">
-                        <p class="flex justify-between"><span>মূল কাজের খরচ:</span> <span id="calc-subtotal">৳০.০০</span></p>
-                        <p class="flex justify-between"><span>এডমিন ফি (১০%):</span> <span id="calc-fee">৳০.০০</span></p>
-                        <hr class="border-blue-200 my-1">
-                        <p class="flex justify-between font-bold text-sm text-blue-900"><span>সর্বমোট প্রয়োজনীয় ব্যালেন্স:</span> <span id="calc-total">৳০.০০</span></p>
+                    <div class="bg-blue-50/80 p-4 rounded-2xl border border-blue-100 text-xs text-blue-900 space-y-1.5">
+                        <p class="flex justify-between"><span>মূল কাজের খরচ:</span> <span id="calc-subtotal" class="font-semibold">৳০.০০</span></p>
+                        <p class="flex justify-between"><span>অ্যাডমিন ফি (১০%):</span> <span id="calc-fee" class="font-semibold">৳০.০০</span></p>
+                        <hr class="border-blue-200/80 my-1">
+                        <p class="flex justify-between font-bold text-sm text-blue-950"><span>সর্বমোট প্রয়োজনীয় ব্যালেন্স:</span> <span id="calc-total">৳০.০০</span></p>
                     </div>
 
-                    <button type="button" id="submit-job-btn" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">জব পোস্ট সাবমিট করুন</button>
+                    <button type="button" id="submit-job-btn" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3.5 rounded-2xl font-bold shadow-md shadow-blue-600/20 active:scale-[0.98] transition">জব পোস্ট সাবমিট করুন</button>
                 </div>
             </div>
         </div>
 
-        <div id="wallet-tab" class="tab-content space-y-6">
-            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100">
-                <h2 class="font-bold text-blue-600 flex items-center gap-2 mb-4 uppercase text-xs tracking-wider"><i class="fas fa-plus-circle"></i> Deposit</h2>
-                <div class="bg-blue-50 p-4 rounded-2xl mb-5 text-[11px] border border-blue-100">
-                    <p class="text-blue-800 font-medium">বিকাশ/নগদ (Personal): <b>01913932587</b></p>
+        <div id="wallet-tab" class="tab-content space-y-5">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
+                <h2 class="font-bold text-blue-600 flex items-center gap-2 mb-3 uppercase text-xs tracking-wider"><i class="fas fa-plus-circle"></i> Deposit</h2>
+                <div class="bg-blue-50 p-3.5 rounded-2xl mb-4 text-xs border border-blue-100">
+                    <p class="text-blue-900 font-medium">বিকাশ/নগদ (Personal): <b>01913932587</b></p>
                 </div>
-                <input id="d-amount" type="number" placeholder="টাকার পরিমাণ" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
-                <input id="d-trx" type="text" placeholder="Transaction ID" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button type="button" id="deposit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">ডিপোজিট রিকোয়েস্ট পাঠান</button>
+                <input id="d-amount" type="number" placeholder="টাকার পরিমাণ" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white mb-3 outline-none text-sm transition">
+                <input id="d-trx" type="text" placeholder="Transaction ID" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-blue-500 focus:bg-white mb-4 outline-none text-sm transition">
+                <button type="button" id="deposit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-2xl font-bold shadow-md shadow-blue-600/20 active:scale-[0.98] transition">ডিপোজিট রিকোয়েস্ট পাঠান</button>
             </div>
-            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100">
-                <h2 class="font-bold text-red-600 flex items-center gap-2 mb-4 uppercase text-xs tracking-wider"><i class="fas fa-minus-circle"></i> Withdraw</h2>
-                <input id="w-amount" type="number" placeholder="মিনিমাম ৳৫০০" class="w-full p-4 bg-gray-50 rounded-2xl border mb-3 outline-none">
-                <input id="w-number" type="text" placeholder="বিকাশ/নগদ নম্বর" class="w-full p-4 bg-gray-50 rounded-2xl border mb-4 outline-none">
-                <button type="button" id="withdraw-btn" class="w-full bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl font-bold active:scale-95 transition">উইথড্র রিকোয়েস্ট পাঠান</button>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
+                <h2 class="font-bold text-rose-600 flex items-center gap-2 mb-4 uppercase text-xs tracking-wider"><i class="fas fa-minus-circle"></i> Withdraw</h2>
+                <input id="w-amount" type="number" placeholder="মিনিমাম ৳৫০০" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-rose-500 focus:bg-white mb-3 outline-none text-sm transition">
+                <input id="w-number" type="text" placeholder="বিকাশ/নগদ নম্বর" class="w-full p-3.5 bg-slate-50 rounded-2xl border border-slate-200 focus:border-rose-500 focus:bg-white mb-4 outline-none text-sm transition">
+                <button type="button" id="withdraw-btn" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-3.5 rounded-2xl font-bold shadow-md shadow-rose-600/20 active:scale-[0.98] transition">উইথড্র রিকোয়েস্ট পাঠান</button>
             </div>
         </div>
 
         <div id="history-tab" class="tab-content space-y-4">
-            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-bold text-cyan-600 flex items-center gap-2 text-sm">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="font-bold text-cyan-700 flex items-center gap-2 text-sm">
                         <i class="fas fa-history"></i> আমার হিস্টরি
                     </h2>
-                    <span class="text-[11px] text-gray-400">কাজ, ডিপোজিট ও উইথড্র</span>
+                    <span class="text-[11px] text-slate-400">কাজ, ডিপোজিট ও উইথড্র</span>
                 </div>
 
                 <div class="space-y-2">
-                    <h3 class="text-xs font-bold text-gray-700">জমা দেওয়া কাজের প্রুফ</h3>
-                    <div id="history-jobs-list" class="space-y-2 text-xs text-gray-500">লোড হচ্ছে...</div>
+                    <h3 class="text-xs font-bold text-slate-700">জমা দেওয়া কাজের প্রুফ</h3>
+                    <div id="history-jobs-list" class="space-y-2 text-xs text-slate-500">লোড হচ্ছে...</div>
                 </div>
 
-                <hr class="border-gray-100">
+                <hr class="border-slate-100">
 
                 <div class="space-y-2">
-                    <h3 class="text-xs font-bold text-gray-700">ডিপোজিট ও উইথড্র রেকর্ড</h3>
-                    <div id="history-tx-list" class="space-y-2 text-xs text-gray-500">লোড হচ্ছে...</div>
+                    <h3 class="text-xs font-bold text-slate-700">ডিপোজিট ও উইথড্র রেকর্ড</h3>
+                    <div id="history-tx-list" class="space-y-2 text-xs text-slate-500">লোড হচ্ছে...</div>
                 </div>
             </div>
         </div>
 
         <div id="leaderboard-tab" class="tab-content">
-            <div class="bg-white rounded-[2rem] shadow-sm border overflow-hidden">
-                <div class="bg-yellow-500 p-6 text-white text-center">
-                    <i class="fas fa-trophy text-4xl mb-2"></i>
-                    <h2 class="font-bold">Top 10 Earners</h2>
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-500 to-yellow-500 p-6 text-white text-center">
+                    <i class="fas fa-trophy text-3xl mb-2"></i>
+                    <h2 class="font-bold text-base">Top 10 Earners</h2>
                 </div>
-                <div id="leader-list" class="divide-y"></div>
+                <div id="leader-list" class="divide-y divide-slate-100"></div>
             </div>
         </div>
 
         <div id="profile-tab" class="tab-content space-y-4 text-center">
-            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border">
-                <div id="prof-avatar-box" class="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 border-4 border-white shadow-md overflow-hidden">
+            <div class="bg-white p-7 rounded-3xl shadow-sm border border-slate-200/80">
+                <div id="prof-avatar-box" class="w-24 h-24 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 border-4 border-white shadow-md overflow-hidden">
                     <i id="prof-icon" class="fas fa-user"></i>
                 </div>
-                <h2 class="font-bold text-lg text-gray-800" id="prof-name">ইউজার নাম</h2>
-                <p class="text-xs text-gray-500" id="prof-email">User Email</p>
-                <button type="button" id="status-badge" class="mt-3 px-6 py-2 bg-gray-100 text-gray-500 text-[10px] font-bold rounded-full uppercase">Loading...</button>
+                <h2 class="font-bold text-lg text-slate-800" id="prof-name">ইউজার নাম</h2>
+                <p class="text-xs text-slate-500 mt-0.5" id="prof-email">User Email</p>
+                <button type="button" id="status-badge" class="mt-3 px-5 py-1.5 bg-slate-100 text-slate-500 text-[10px] font-bold rounded-full uppercase">Loading...</button>
             </div>
-            <button type="button" onclick="window.handleLogout()" class="w-full p-5 bg-white rounded-3xl border text-red-500 font-bold shadow-sm flex items-center justify-center gap-3">
+            <button type="button" onclick="window.handleLogout()" class="w-full p-4 bg-white hover:bg-rose-50 rounded-2xl border border-slate-200/80 text-rose-600 font-bold shadow-sm flex items-center justify-center gap-2.5 text-sm transition">
                 <i class="fas fa-sign-out-alt"></i> লগআউট
             </button>
 
-            <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100 mt-4">
+            <div class="ad-container rounded-2xl shadow-sm bg-white border border-slate-200/80 mt-4">
                 <script>
                     atOptions = {
                         'key' : '61a6dd9464e05093404bdc74b6f80ff1',
@@ -325,32 +352,32 @@
             </div>
         </div>
 
-        <div id="refer-tab" class="tab-content space-y-6">
-            <div class="bg-gradient-to-br from-purple-600 to-indigo-700 p-8 rounded-[2.5rem] text-white text-center shadow-xl">
-                <i class="fas fa-gift text-3xl mb-4"></i>
-                <h2 class="text-xl font-bold">বন্ধুদের রেফার করুন</h2>
-                <p class="text-[10px] opacity-80 mt-1">আপনার ইউনিক কোডটি বন্ধুদের সাথে শেয়ার করুন (৬ লেভেল কমিশন)!</p>
+        <div id="refer-tab" class="tab-content space-y-5">
+            <div class="bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-700 p-7 rounded-3xl text-white text-center shadow-lg">
+                <i class="fas fa-gift text-3xl mb-3"></i>
+                <h2 class="text-lg font-bold">বন্ধুদের রেফার করুন</h2>
+                <p class="text-xs text-purple-100 mt-1">আপনার ইউনিক কোডটি বন্ধুদের সাথে শেয়ার করুন (৬ লেভেল কমিশন)!</p>
             </div>
-            <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-100 text-center">
-                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">আপনার রেফার কোড:</p>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 text-center">
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">আপনার রেফার কোড:</p>
                 <p id="refer-code-display" class="text-purple-600 font-extrabold text-2xl select-all tracking-wider mb-4">জেনারেটিং...</p>
-                <button type="button" onclick="window.copyReferCode()" class="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold active:scale-95 transition">কোড কপি করুন</button>
+                <button type="button" onclick="window.copyReferCode()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3.5 rounded-2xl font-bold shadow-md shadow-purple-600/20 active:scale-[0.98] transition">কোড কপি করুন</button>
             </div>
         </div>
     </main>
 
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-gray-100 flex justify-around py-3 z-50">
-        <button type="button" onclick="window.switchTab('home')" id="btn-home" class="flex flex-col items-center active-tab">
-            <i class="fas fa-home text-lg"></i><span class="text-[9px] mt-1">Home</span>
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 flex justify-around py-2.5 z-50 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]">
+        <button type="button" onclick="window.switchTab('home')" id="btn-home" class="flex flex-col items-center active-tab px-3">
+            <i class="fas fa-home text-base"></i><span class="text-[10px] mt-1">Home</span>
         </button>
-        <button type="button" onclick="window.switchTab('postjob')" id="btn-postjob" class="flex flex-col items-center text-gray-400">
-            <i class="fas fa-bullhorn text-lg"></i><span class="text-[9px] mt-1">Post Job</span>
+        <button type="button" onclick="window.switchTab('postjob')" id="btn-postjob" class="flex flex-col items-center text-slate-400 px-3">
+            <i class="fas fa-bullhorn text-base"></i><span class="text-[10px] mt-1">Post Job</span>
         </button>
-        <button type="button" onclick="window.switchTab('wallet')" id="btn-wallet" class="flex flex-col items-center text-gray-400">
-            <i class="fas fa-wallet text-lg"></i><span class="text-[9px] mt-1">Wallet</span>
+        <button type="button" onclick="window.switchTab('wallet')" id="btn-wallet" class="flex flex-col items-center text-slate-400 px-3">
+            <i class="fas fa-wallet text-base"></i><span class="text-[10px] mt-1">Wallet</span>
         </button>
-        <button type="button" onclick="window.switchTab('profile')" id="btn-profile" class="flex flex-col items-center text-gray-400">
-            <i class="fas fa-user text-lg"></i><span class="text-[9px] mt-1">Profile</span>
+        <button type="button" onclick="window.switchTab('profile')" id="btn-profile" class="flex flex-col items-center text-slate-400 px-3">
+            <i class="fas fa-user text-base"></i><span class="text-[10px] mt-1">Profile</span>
         </button>
     </nav>
 
@@ -386,11 +413,11 @@
 
                 document.querySelectorAll('nav button').forEach(function (el) {
                     el.classList.remove('active-tab');
-                    el.classList.add('text-gray-400');
+                    el.classList.add('text-slate-400');
                 });
                 const activeNavBtn = document.getElementById('btn-' + tab);
                 if (activeNavBtn) {
-                    activeNavBtn.classList.remove('text-gray-400');
+                    activeNavBtn.classList.remove('text-slate-400');
                     activeNavBtn.classList.add('active-tab');
                 }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -432,12 +459,12 @@
             if (!isInsideTelegram) {
                 document.body.innerHTML = `
                     <div class="min-h-screen flex items-center justify-center bg-slate-100 p-5 text-center" style="font-family: 'Hind Siliguri', sans-serif;">
-                        <div class="bg-white max-w-sm w-full p-7 rounded-[2rem] shadow-xl border border-slate-100 space-y-4">
+                        <div class="bg-white max-w-sm w-full p-7 rounded-3xl shadow-xl border border-slate-100 space-y-4">
                             <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl mx-auto">
                                 <i class="fab fa-telegram-plane"></i>
                             </div>
-                            <h2 class="text-xl font-bold text-gray-800">শুধুমাত্র টেলিগ্রাম বটে সক্রিয়</h2>
-                            <p class="text-xs text-gray-500 leading-relaxed">
+                            <h2 class="text-xl font-bold text-slate-800">শুধুমাত্র টেলিগ্রাম বটে সক্রিয়</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">
                                 এই ওয়েবসাইটটি সরাসরি ব্রাউজারে খোলা যাবে না। কাজ করতে অনুগ্রহ করে আমাদের অফিশিয়াল টেলিগ্রাম বটে যান।
                             </p>
                             <a href="${BOT_URL}" class="block w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-2xl font-bold text-sm transition">
@@ -508,10 +535,10 @@
         function renderStatusBadge(status) {
             const st = (status || "pending").toLowerCase();
             if (st === "approved" || st === "completed") {
-                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-700">${st}</span>`;
+                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${st}</span>`;
             }
             if (st === "rejected") {
-                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">${st}</span>`;
+                return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">${st}</span>`;
             }
             return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">${st}</span>`;
         }
@@ -524,17 +551,17 @@
                 onSnapshot(query(collection(db, "job_completions"), where("uid", "==", uid)), (snap) => {
                     if (!jobsBox) return;
                     if (snap.empty) {
-                        jobsBox.innerHTML = `<p class="text-center py-3 text-gray-400">এখনো কোনো কাজের হিস্টরি নেই।</p>`;
+                        jobsBox.innerHTML = `<p class="text-center py-3 text-slate-400">এখনো কোনো কাজের হিস্টরি নেই।</p>`;
                         return;
                     }
                     let html = "";
                     snap.forEach((d) => {
                         const item = d.data();
                         html += `
-                            <div class="p-3 rounded-2xl bg-slate-50 border flex items-center justify-between gap-2">
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
-                                    <p class="font-bold text-gray-800 truncate">${item.jobTitle || item.jobId}</p>
-                                    <p class="text-[11px] text-gray-500">পুরস্কার: ৳${Number(item.reward || 0).toFixed(2)} | প্রুফ: ${item.proof || "-"}</p>
+                                    <p class="font-bold text-slate-800 truncate">${item.jobTitle || item.jobId}</p>
+                                    <p class="text-[11px] text-slate-500">পুরস্কার: ৳${Number(item.reward || 0).toFixed(2)} | প্রুফ: ${item.proof || "-"}</p>
                                 </div>
                                 ${renderStatusBadge(item.status)}
                             </div>
@@ -551,14 +578,14 @@
                 if (!txBox) return;
                 const combined = [...depositsList, ...withdrawsList];
                 if (combined.length === 0) {
-                    txBox.innerHTML = `<p class="text-center py-3 text-gray-400">কোনো ডিপোজিট বা উইথড্র রেকর্ড নেই।</p>`;
+                    txBox.innerHTML = `<p class="text-center py-3 text-slate-400">কোনো ডিপোজিট বা উইথড্র রেকর্ড নেই।</p>`;
                     return;
                 }
                 txBox.innerHTML = combined.map((tx) => `
-                    <div class="p-3 rounded-2xl bg-slate-50 border flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
                         <div>
-                            <p class="font-bold text-gray-800">${tx.typeLabel} — ৳${Number(tx.amount || 0).toFixed(2)}</p>
-                            <p class="text-[11px] text-gray-500">${tx.detail}</p>
+                            <p class="font-bold text-slate-800">${tx.typeLabel} — ৳${Number(tx.amount || 0).toFixed(2)}</p>
+                            <p class="text-[11px] text-slate-500">${tx.detail}</p>
                         </div>
                         ${renderStatusBadge(tx.status)}
                     </div>
@@ -637,14 +664,14 @@
             openExternalLink(url);
 
             const timerDiv = document.createElement('div');
-            timerDiv.className = "fixed inset-0 bg-black/80 flex flex-col items-center justify-center z-[100] text-white p-6 text-center";
+            timerDiv.className = "fixed inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center z-[100] text-white p-6 text-center";
             timerDiv.innerHTML = `
-                <div class="bg-gray-900 p-8 rounded-[2rem] border border-gray-800 max-w-xs w-full shadow-2xl">
+                <div class="bg-slate-900 p-8 rounded-3xl border border-slate-800 max-w-xs w-full shadow-2xl">
                     <div class="w-20 h-20 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto flex items-center justify-center mb-4">
                         <span id="countdown-number" class="text-xl font-bold text-blue-400">${timeLeft}</span>
                     </div>
                     <h3 class="font-bold text-lg mb-2">কাজ চলছে...</h3>
-                    <p class="text-xs text-gray-400">কাজটি সম্পূর্ণ করুন। টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</p>
+                    <p class="text-xs text-slate-400">কাজটি সম্পূর্ণ করুন। টাইমার শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</p>
                 </div>`;
             document.body.appendChild(timerDiv);
 
@@ -806,8 +833,8 @@
                         if (badge) {
                             badge.innerText = d.isActive ? "Verified" : "Not Active";
                             badge.className = d.isActive
-                                ? "mt-3 px-6 py-2 bg-green-100 text-green-600 text-[10px] font-bold rounded-full uppercase"
-                                : "mt-3 px-6 py-2 bg-red-100 text-red-600 text-[10px] font-bold rounded-full uppercase";
+                                ? "mt-3 px-5 py-1.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full uppercase"
+                                : "mt-3 px-5 py-1.5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded-full uppercase";
                         }
                         
                         const refDisplay = document.getElementById('refer-code-display');
@@ -987,7 +1014,7 @@
             }
 
             if (filteredJobs.length === 0) {
-                container.innerHTML = `<p class="text-center text-xs text-gray-400 py-6">এই ক্যাটাগরিতে বর্তমানে কোনো নতুন কাজ নেই।</p>`;
+                container.innerHTML = `<p class="text-center text-xs text-slate-400 bg-white p-6 rounded-3xl border border-slate-200/70">এই ক্যাটাগরিতে বর্তমানে কোনো নতুন কাজ নেই।</p>`;
                 return;
             }
 
@@ -995,13 +1022,16 @@
                 let catBadge = job.category ? job.category.toUpperCase() : "JOB";
                 
                 container.innerHTML += `
-                    <div class="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 flex justify-between items-center transition active:scale-95">
-                        <div>
-                            <span class="inline-block bg-blue-50 text-blue-600 font-bold text-[9px] px-2 py-0.5 rounded-full mb-1 uppercase tracking-wider">${catBadge}</span>
-                            <h4 class="font-bold text-gray-800 text-sm">${job.title}</h4>
-                            <p class="text-blue-600 font-bold text-xs mt-0.5">পুরস্কার: ৳${job.budget} | সময়: ${job.duration || 60}s</p>
+                    <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200/80 hover:border-blue-200 flex justify-between items-center gap-3 transition">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="inline-block bg-blue-50 text-blue-700 font-bold text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wide border border-blue-100">${catBadge}</span>
+                                <span class="inline-block bg-emerald-50 text-emerald-700 font-bold text-[10px] px-2 py-0.5 rounded-full">৳${job.budget}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-800 text-sm truncate">${job.title}</h4>
+                            <p class="text-slate-500 text-xs mt-0.5"><i class="far fa-clock text-[11px] mr-1"></i>সময়: ${job.duration || 60}s</p>
                         </div>
-                        <button type="button" onclick="window.startJobById('${job.id}')" class="bg-blue-600 text-white px-5 py-2.5 rounded-2xl text-[10px] font-bold shadow-md whitespace-nowrap">
+                        <button type="button" onclick="window.startJobById('${job.id}')" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-md shadow-blue-600/20 whitespace-nowrap active:scale-95 transition shrink-0">
                             কাজ শুরু করুন
                         </button>
                     </div>`;
@@ -1025,12 +1055,12 @@
                 snap.forEach(d => {
                     const u = d.data();
                     list.innerHTML += `
-                        <div class="flex justify-between items-center p-4">
+                        <div class="flex justify-between items-center px-5 py-3.5">
                             <div class="flex items-center gap-3">
-                                <span class="font-bold text-gray-500">#${index++}</span>
-                                <span class="text-sm text-gray-700">${u.name || (u.email ? u.email.substring(0,4) + '***@' + u.email.split('@')[1] : 'User')}</span>
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">#${index++}</span>
+                                <span class="text-sm font-medium text-slate-700">${u.name || (u.email ? u.email.substring(0,4) + '***@' + u.email.split('@')[1] : 'User')}</span>
                             </div>
-                            <span class="font-bold text-yellow-600">৳${(Number(u.balance) || 0).toFixed(2)}</span>
+                            <span class="font-bold text-amber-600 text-sm">৳${(Number(u.balance) || 0).toFixed(2)}</span>
                         </div>`;
                 });
             });
