@@ -2,423 +2,638 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MicroJobsBD - Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Admin Panel — MicroJobs BD</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap');
-        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f1f5f9; }
-        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 1.5rem !important; }
+        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 200px, #f8fafc 100%);
+            color: #0f172a;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-btn.active-admin-tab {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.35);
+        }
+        .admin-section { display: none; animation: fadeIn 0.22s ease; }
+        .admin-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 1.75rem !important; }
     </style>
 </head>
 <body class="pb-16">
 
-    <header class="bg-slate-900 text-white px-4 py-4 shadow-md sticky top-0 z-40 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-            <i class="fas fa-shield-alt text-blue-400 text-lg"></i>
-            <h1 class="font-bold text-lg">MicroJobsBD Admin</h1>
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white px-4 py-3.5 shadow-md sticky top-0 z-40 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-base border border-white/20">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight">MicroJobs BD Admin</h1>
+                <p id="admin-email-label" class="text-[11px] text-blue-200 truncate max-w-[190px]">যাচাই করা হচ্ছে...</p>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl">অ্যাপ</a>
-            <button id="admin-logout-btn" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-xl font-bold">লগআউট</button>
-        </div>
+        <button type="button" onclick="window.handleAdminLogout()" class="bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+            লগআউট
+        </button>
     </header>
 
-    <div id="unauthorized-box" class="hidden max-w-md mx-auto mt-10 p-6 bg-white rounded-3xl shadow text-center space-y-4">
-        <i class="fas fa-lock text-4xl text-red-500"></i>
-        <h2 class="text-xl font-bold text-gray-800">অ্যাডমিন অ্যাক্সেস প্রয়োজন</h2>
-        <p class="text-xs text-gray-500">শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে এই প্যানেল ব্যবহার করা যাবে।</p>
-        <a href="login.html" class="inline-block bg-blue-600 text-white text-xs font-bold px-5 py-3 rounded-xl">লগইন পেজে যান</a>
-    </div>
-
-    <main id="admin-content" class="hidden max-w-3xl mx-auto p-4 space-y-6">
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border">
-                <p class="text-[11px] text-gray-500">মোট ইউজার</p>
-                <p id="stat-users" class="text-xl font-extrabold text-slate-800 mt-1">0</p>
+    <main id="admin-main" class="max-w-2xl mx-auto p-4 space-y-4 hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-[11px] text-slate-500">পেন্ডিং প্রুফ</p>
+                <p id="stat-proofs" class="text-lg font-extrabold text-blue-600 mt-0.5">0</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border">
-                <p class="text-[11px] text-gray-500">পেন্ডিং প্রুফ</p>
-                <p id="stat-proofs" class="text-xl font-extrabold text-purple-600 mt-1">0</p>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-[11px] text-slate-500">পেন্ডিং জব</p>
+                <p id="stat-jobs" class="text-lg font-extrabold text-indigo-600 mt-0.5">0</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border">
-                <p class="text-[11px] text-gray-500">পেন্ডিং জব</p>
-                <p id="stat-jobs" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-[11px] text-slate-500">পেন্ডিং ডিপোজিট</p>
+                <p id="stat-deposits" class="text-lg font-extrabold text-emerald-600 mt-0.5">0</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border">
-                <p class="text-[11px] text-gray-500">পেন্ডিং ডিপোজিট</p>
-                <p id="stat-deposits" class="text-xl font-extrabold text-emerald-600 mt-1">0</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border col-span-2 sm:col-span-1">
-                <p class="text-[11px] text-gray-500">পেন্ডিং উইথড্র</p>
-                <p id="stat-withdraws" class="text-xl font-extrabold text-rose-600 mt-1">0</p>
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <p class="text-[11px] text-slate-500">পেন্ডিং উইথড্র</p>
+                <p id="stat-withdraws" class="text-lg font-extrabold text-rose-600 mt-0.5">0</p>
             </div>
         </div>
 
-        <div class="flex gap-2 overflow-x-auto pb-1">
-            <button onclick="switchAdminTab('proofs')" id="tab-btn-proofs" class="admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold whitespace-nowrap">কাজের প্রুফ</button>
-            <button onclick="switchAdminTab('jobs')" id="tab-btn-jobs" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">পেন্ডিং জব</button>
-            <button onclick="switchAdminTab('deposits')" id="tab-btn-deposits" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">ডিপোজিট</button>
-            <button onclick="switchAdminTab('withdraws')" id="tab-btn-withdraws" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">উইথড্র</button>
-            <button onclick="switchAdminTab('users')" id="tab-btn-users" class="admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap">ইউজার</button>
+        <div class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+            <button type="button" data-tab="proofs" onclick="window.switchAdminTab('proofs')" class="tab-btn active-admin-tab px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                কাজের প্রুফ
+            </button>
+            <button type="button" data-tab="jobs" onclick="window.switchAdminTab('jobs')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                জব অনুমোদন
+            </button>
+            <button type="button" data-tab="deposits" onclick="window.switchAdminTab('deposits')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                ডিপোজিট
+            </button>
+            <button type="button" data-tab="withdraws" onclick="window.switchAdminTab('withdraws')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                উইথড্র
+            </button>
+            <button type="button" data-tab="users" onclick="window.switchAdminTab('users')" class="tab-btn px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition">
+                ইউজার লিস্ট
+            </button>
         </div>
 
-        <section id="admin-section-proofs" class="admin-section space-y-3"></section>
-        <section id="admin-section-jobs" class="admin-section hidden space-y-3"></section>
-        <section id="admin-section-deposits" class="admin-section hidden space-y-3"></section>
-        <section id="admin-section-withdraws" class="admin-section hidden space-y-3"></section>
-        <section id="admin-section-users" class="admin-section hidden space-y-3"></section>
+        <section id="admin-section-proofs" class="admin-section active space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                    <i class="fas fa-clipboard-check text-blue-600"></i> পেন্ডিং কাজের প্রুফ ও স্ক্রিনশট
+                </h2>
+                <div id="proofs-list" class="space-y-3 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
 
+        <section id="admin-section-jobs" class="admin-section space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                    <i class="fas fa-briefcase text-indigo-600"></i> পেন্ডিং জব রিকোয়েস্ট
+                </h2>
+                <div id="jobs-admin-list" class="space-y-3 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
+
+        <section id="admin-section-deposits" class="admin-section space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                    <i class="fas fa-coins text-emerald-600"></i> পেন্ডিং ডিপোজিট রিকোয়েস্ট
+                </h2>
+                <div id="deposits-admin-list" class="space-y-3 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
+
+        <section id="admin-section-withdraws" class="admin-section space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <h2 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+                    <i class="fas fa-money-bill-wave text-rose-600"></i> পেন্ডিং উইথড্র রিকোয়েস্ট
+                </h2>
+                <div id="withdraws-admin-list" class="space-y-3 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
+
+        <section id="admin-section-users" class="admin-section space-y-3">
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fas fa-users text-slate-700"></i> ইউজার ম্যানেজমেন্ট
+                    </h2>
+                    <input id="user-search-input" type="text" placeholder="@username বা ইমেইল খুঁজুন..." class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-blue-500 w-44">
+                </div>
+                <div id="users-admin-list" class="space-y-2.5 text-xs text-slate-500">লোড হচ্ছে...</div>
+            </div>
+        </section>
     </main>
 
     <script type="module">
-        import { auth, db, ADMIN_EMAIL, REFERRAL_RATES } from "./firebaseconfig.js";
+        import { auth, db, ADMIN_EMAIL } from "./firebaseconfig.js";
+        import {
+            collection, doc, getDoc, onSnapshot, updateDoc, deleteDoc,
+            increment, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { collection, doc, getDoc, getDocs, query, where, limit, updateDoc, onSnapshot, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        window.switchAdminTab = (tabName) => {
-            document.querySelectorAll(".admin-section").forEach(el => el.classList.add("hidden"));
-            document.getElementById(`admin-section-${tabName}`)?.classList.remove("hidden");
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            try {
+                tg.ready();
+                tg.expand();
+            } catch (e) {}
+        }
 
-            document.querySelectorAll(".admin-tab-btn").forEach(btn => {
-                btn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-white text-gray-700 text-xs font-bold border whitespace-nowrap";
+        let allUsersMap = new Map();
+        let allJobsMap = new Map();
+
+        window.switchAdminTab = function (tabName) {
+            document.querySelectorAll(".admin-section").forEach((el) => el.classList.remove("active"));
+            document.getElementById(`admin-section-${tabName}`)?.classList.add("active");
+
+            document.querySelectorAll(".tab-btn").forEach((btn) => {
+                btn.classList.remove("active-admin-tab");
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add("active-admin-tab");
+                }
             });
-            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            if (activeBtn) {
-                activeBtn.className = "admin-tab-btn px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold whitespace-nowrap";
+        };
+
+        window.previewScreenshot = function (dataUrl, title = "স্ক্রিনশট") {
+            if (!dataUrl) return;
+            Swal.fire({
+                title: title,
+                imageUrl: dataUrl,
+                imageAlt: title,
+                confirmButtonText: "বন্ধ করুন",
+                confirmButtonColor: "#2563eb"
+            });
+        };
+
+        async function creditReferralCommission(referrerId, baseReward) {
+            const rates = [0.10, 0.05, 0.03, 0.02, 0.01, 0.01];
+            let currentRefId = referrerId;
+            const visited = new Set();
+
+            for (let level = 0; level < rates.length; level++) {
+                if (!currentRefId || visited.has(currentRefId)) break;
+                visited.add(currentRefId);
+
+                const refDocSnap = await getDoc(doc(db, "users", currentRefId));
+                if (!refDocSnap.exists()) break;
+
+                const refData = refDocSnap.data();
+                const commission = Number((baseReward * rates[level]).toFixed(4));
+                if (commission > 0) {
+                    await updateDoc(doc(db, "users", currentRefId), {
+                        balance: increment(commission),
+                        referralEarnings: increment(commission)
+                    });
+                }
+                currentRefId = refData.referredBy || null;
+            }
+        }
+
+        window.approveProof = async function (proofId) {
+            try {
+                const proofRef = doc(db, "job_completions", proofId);
+                const proofSnap = await getDoc(proofRef);
+                if (!proofSnap.exists()) return Swal.fire("Error", "প্রুফ পাওয়া যায়নি।", "error");
+
+                const pData = proofSnap.data();
+                if (pData.status === "approved") {
+                    return Swal.fire("ইতিমধ্যে অনুমোদিত", "এই প্রুফটি আগেই অনুমোদন করা হয়েছে।", "info");
+                }
+
+                const reward = Number(pData.reward) || 0;
+                const workerUid = pData.uid;
+                const jobId = pData.jobId;
+
+                if (workerUid && reward > 0) {
+                    await updateDoc(doc(db, "users", workerUid), {
+                        balance: increment(reward)
+                    });
+
+                    const workerSnap = await getDoc(doc(db, "users", workerUid));
+                    if (workerSnap.exists() && workerSnap.data().referredBy) {
+                        await creditReferralCommission(workerSnap.data().referredBy, reward);
+                    }
+                }
+
+                if (jobId) {
+                    const jobRef = doc(db, "jobs", jobId);
+                    const jobSnap = await getDoc(jobRef);
+                    if (jobSnap.exists()) {
+                        const jData = jobSnap.data();
+                        const nextCount = (Number(jData.completedCount) || 0) + 1;
+                        const limit = Number(jData.workersLimit) || 0;
+                        await updateDoc(jobRef, {
+                            completedCount: increment(1),
+                            status: limit > 0 && nextCount >= limit ? "completed" : jData.status
+                        });
+                    }
+                }
+
+                await updateDoc(proofRef, {
+                    status: "approved",
+                    reviewedAt: serverTimestamp()
+                });
+
+                Swal.fire("অনুমোদিত", `৳${reward.toFixed(2)} ব্যালেন্সে যোগ করা হয়েছে।`, "success");
+            } catch (e) {
+                Swal.fire("Error", "প্রুফ অনুমোদন করতে সমস্যা হয়েছে।", "error");
             }
         };
 
-        document.getElementById("admin-logout-btn").addEventListener("click", () => {
-            signOut(auth).then(() => location.replace("login.html"));
-        });
-
-        async function findUplineUserDoc(refValue) {
-            if (!refValue || typeof refValue !== "string") return null;
-            const trimmed = refValue.trim();
-            if (!trimmed) return null;
-
-            const directSnap = await getDoc(doc(db, "users", trimmed));
-            if (directSnap.exists()) {
-                return { id: directSnap.id, data: directSnap.data() };
-            }
-
-            const q = query(collection(db, "users"), where("referCode", "==", trimmed), limit(1));
-            const querySnap = await getDocs(q);
-            if (!querySnap.empty) {
-                const firstDoc = querySnap.docs[0];
-                return { id: firstDoc.id, data: firstDoc.data() };
-            }
-            return null;
-        }
-
-        async function distributeSixLevelReferralCommission(sourceUserUid, baseAmount) {
-            if (!sourceUserUid || Number(baseAmount) <= 0) return;
-
-            const visitedIds = new Set([sourceUserUid]);
-            const startSnap = await getDoc(doc(db, "users", sourceUserUid));
-            if (!startSnap.exists()) return;
-
-            let nextRefPointer = startSnap.data().referredBy || null;
-
-            for (let level = 0; level < REFERRAL_RATES.length; level++) {
-                if (!nextRefPointer) break;
-
-                const upline = await findUplineUserDoc(nextRefPointer);
-                if (!upline || visitedIds.has(upline.id)) break;
-                visitedIds.add(upline.id);
-
-                const commission = Math.round(Number(baseAmount) * Number(REFERRAL_RATES[level]) * 100) / 100;
-                if (commission > 0 && upline.data.status !== "banned") {
-                    try {
-                        await updateDoc(doc(db, "users", upline.id), {
-                            balance: increment(commission),
-                            referralEarnings: increment(commission)
-                        });
-                    } catch (err) {}
-                }
-
-                nextRefPointer = upline.data.referredBy || null;
-            }
-        }
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                document.getElementById("admin-content").classList.add("hidden");
-                document.getElementById("unauthorized-box").classList.remove("hidden");
-                return;
-            }
-
-            const userSnap = await getDoc(doc(db, "users", user.uid));
-            const isAuthorizedAdmin = user.email === ADMIN_EMAIL || (userSnap.exists() && userSnap.data().role === "admin");
-
-            if (!isAuthorizedAdmin) {
-                document.getElementById("admin-content").classList.add("hidden");
-                document.getElementById("unauthorized-box").classList.remove("hidden");
-                return;
-            }
-
-            document.getElementById("unauthorized-box").classList.add("hidden");
-            document.getElementById("admin-content").classList.remove("hidden");
-            startAdminListeners();
-        });
-
-        function startAdminListeners() {
-            onSnapshot(collection(db, "job_completions"), (snap) => {
-                const container = document.getElementById("admin-section-proofs");
-                container.innerHTML = "";
-                let pendingCount = 0;
-
-                snap.forEach(d => {
-                    const sub = { id: d.id, ...d.data() };
-                    if (sub.status === "pending") {
-                        pendingCount++;
-                        container.innerHTML += `
-                            <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div class="space-y-1">
-                                    <span class="text-[10px] font-bold bg-purple-50 text-purple-600 px-2 py-0.5 rounded-full uppercase">পুরস্কার: ৳${Number(sub.reward || 0).toFixed(2)}</span>
-                                    <h3 class="font-bold text-gray-800 text-sm">${sub.jobTitle || sub.jobId}</h3>
-                                    <p class="text-xs text-gray-700 bg-slate-50 p-2.5 rounded-xl border"><b>প্রুফ:</b> ${sub.proof || "-"}</p>
-                                    <p class="text-[11px] text-gray-400">ইউজার: ${sub.userName || sub.email || sub.uid}</p>
-                                </div>
-                                <div class="flex gap-2 shrink-0">
-                                    <button onclick="window.approveProof('${sub.id}', '${sub.uid}', '${sub.jobId}', ${Number(sub.reward || 0)})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Approve</button>
-                                    <button onclick="window.rejectProof('${sub.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Reject</button>
-                                </div>
-                            </div>
-                        `;
-                    }
+        window.rejectProof = async function (proofId) {
+            try {
+                await updateDoc(doc(db, "job_completions", proofId), {
+                    status: "rejected",
+                    reviewedAt: serverTimestamp()
                 });
-
-                document.getElementById("stat-proofs").innerText = pendingCount;
-                if (pendingCount === 0) {
-                    container.innerHTML = `<p class="text-center text-xs text-gray-400 bg-white p-6 rounded-2xl">কোনো পেন্ডিং কাজের প্রুফ নেই।</p>`;
-                }
-            });
-
-            onSnapshot(collection(db, "jobs"), (snap) => {
-                const container = document.getElementById("admin-section-jobs");
-                container.innerHTML = "";
-                let pendingCount = 0;
-
-                snap.forEach(d => {
-                    const job = { id: d.id, ...d.data() };
-                    if (job.status === "pending") {
-                        pendingCount++;
-                        container.innerHTML += `
-                            <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div class="space-y-1">
-                                    <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full uppercase">${job.category || "JOB"}</span>
-                                    <h3 class="font-bold text-gray-800 text-sm">${job.title}</h3>
-                                    <p class="text-xs text-gray-500 break-all">${job.url}</p>
-                                    <p class="text-xs font-semibold text-gray-700">বাজেট: ৳${job.budget} | কর্মী: ${job.workersLimit} | মোট খরচ: ৳${Number(job.totalCost || 0).toFixed(2)}</p>
-                                </div>
-                                <div class="flex gap-2 shrink-0">
-                                    <button onclick="window.approveJob('${job.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Approve</button>
-                                    <button onclick="window.rejectJob('${job.id}', '${job.uid}', ${Number(job.totalCost || 0)})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Reject</button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                });
-
-                document.getElementById("stat-jobs").innerText = pendingCount;
-                if (pendingCount === 0) {
-                    container.innerHTML = `<p class="text-center text-xs text-gray-400 bg-white p-6 rounded-2xl">কোনো পেন্ডিং জব নেই।</p>`;
-                }
-            });
-
-            onSnapshot(collection(db, "deposits"), (snap) => {
-                const container = document.getElementById("admin-section-deposits");
-                container.innerHTML = "";
-                let pendingCount = 0;
-
-                snap.forEach(d => {
-                    const dep = { id: d.id, ...d.data() };
-                    if (dep.status === "pending") {
-                        pendingCount++;
-                        container.innerHTML += `
-                            <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div class="space-y-1">
-                                    <p class="font-bold text-gray-800 text-sm">৳${Number(dep.amount).toFixed(2)}</p>
-                                    <p class="text-xs text-gray-600">TrxID: <b>${dep.trxId}</b></p>
-                                    <p class="text-[11px] text-gray-400">${dep.email || dep.uid}</p>
-                                </div>
-                                <div class="flex gap-2 shrink-0">
-                                    <button onclick="window.approveDeposit('${dep.id}', '${dep.uid}', ${Number(dep.amount)})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Approve</button>
-                                    <button onclick="window.rejectDeposit('${dep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Reject</button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                });
-
-                document.getElementById("stat-deposits").innerText = pendingCount;
-                if (pendingCount === 0) {
-                    container.innerHTML = `<p class="text-center text-xs text-gray-400 bg-white p-6 rounded-2xl">কোনো পেন্ডিং ডিপোজিট নেই।</p>`;
-                }
-            });
-
-            onSnapshot(collection(db, "withdraws"), (snap) => {
-                const container = document.getElementById("admin-section-withdraws");
-                container.innerHTML = "";
-                let pendingCount = 0;
-
-                snap.forEach(d => {
-                    const wd = { id: d.id, ...d.data() };
-                    if (wd.status === "pending") {
-                        pendingCount++;
-                        container.innerHTML += `
-                            <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div class="space-y-1">
-                                    <p class="font-bold text-gray-800 text-sm">৳${Number(wd.amount).toFixed(2)}</p>
-                                    <p class="text-xs text-gray-600">নম্বর: <b>${wd.number}</b></p>
-                                    <p class="text-[11px] text-gray-400">${wd.email || wd.uid}</p>
-                                </div>
-                                <div class="flex gap-2 shrink-0">
-                                    <button onclick="window.approveWithdraw('${wd.id}', '${wd.uid}', ${Number(wd.amount)})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Approve</button>
-                                    <button onclick="window.rejectWithdraw('${wd.id}', '${wd.uid}', ${Number(wd.amount)})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">Reject</button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                });
-
-                document.getElementById("stat-withdraws").innerText = pendingCount;
-                if (pendingCount === 0) {
-                    container.innerHTML = `<p class="text-center text-xs text-gray-400 bg-white p-6 rounded-2xl">কোনো পেন্ডিং উইথড্র নেই।</p>`;
-                }
-            });
-
-            onSnapshot(collection(db, "users"), (snap) => {
-                const container = document.getElementById("admin-section-users");
-                container.innerHTML = "";
-                document.getElementById("stat-users").innerText = snap.size;
-
-                snap.forEach(d => {
-                    const u = { id: d.id, ...d.data() };
-                    const isBanned = u.status === "banned";
-                    container.innerHTML += `
-                        <div class="bg-white p-4 rounded-2xl shadow-sm border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
-                                <p class="font-bold text-gray-800 text-sm">${u.name || "User"} <span class="text-[10px] px-2 py-0.5 rounded-full ${isBanned ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${isBanned ? 'Banned' : 'Active'}</span></p>
-                                <p class="text-xs text-gray-500">${u.email || ""} | ব্যালেন্স: <b>৳${Number(u.balance || 0).toFixed(2)}</b> | কোড: <b>${u.referCode || "-"}</b></p>
-                            </div>
-                            <div class="flex gap-2 shrink-0">
-                                <button onclick="window.addUserBalance('${u.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl">+ ব্যালেন্স</button>
-                                <button onclick="window.toggleBanUser('${u.id}', ${isBanned})" class="${isBanned ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-800 hover:bg-slate-900'} text-white text-xs font-bold px-3 py-2 rounded-xl">${isBanned ? 'Unban' : 'Ban'}</button>
-                            </div>
-                        </div>
-                    `;
-                });
-            });
-        }
-
-        window.approveProof = async (subId, userUid, jobId, rewardAmount) => {
-            const reward = Number(rewardAmount) || 0;
-            await updateDoc(doc(db, "job_completions", subId), {
-                status: "approved",
-                approvedAt: serverTimestamp()
-            });
-
-            if (userUid && reward > 0) {
-                await updateDoc(doc(db, "users", userUid), {
-                    balance: increment(reward)
-                });
-                await distributeSixLevelReferralCommission(userUid, reward);
+                Swal.fire("বাতিল করা হয়েছে", "কাজের প্রুফটি বাতিল করা হয়েছে।", "info");
+            } catch (e) {
+                Swal.fire("Error", "বাতিল করতে সমস্যা হয়েছে।", "error");
             }
+        };
 
-            if (jobId) {
+        window.approveJob = async function (jobId) {
+            try {
+                await updateDoc(doc(db, "jobs", jobId), {
+                    status: "active",
+                    approvedAt: serverTimestamp()
+                });
+                Swal.fire("লাইভ হয়েছে", "জবটি ইউজারদের জন্য লাইভ করা হয়েছে।", "success");
+            } catch (e) {
+                Swal.fire("Error", "জব অনুমোদন করতে সমস্যা হয়েছে।", "error");
+            }
+        };
+
+        window.rejectJob = async function (jobId) {
+            try {
                 const jobRef = doc(db, "jobs", jobId);
                 const jobSnap = await getDoc(jobRef);
                 if (jobSnap.exists()) {
-                    const jobData = jobSnap.data();
-                    const limit = Number(jobData.workersLimit) || 0;
-                    const nextCount = (Number(jobData.completedCount) || 0) + 1;
-                    const payload = { completedCount: increment(1) };
-                    if (limit > 0 && nextCount >= limit) {
-                        payload.status = "completed";
+                    const jData = jobSnap.data();
+                    const refundAmt = Number(jData.totalCost) || 0;
+                    if (jData.uid && refundAmt > 0 && jData.status === "pending") {
+                        await updateDoc(doc(db, "users", jData.uid), {
+                            balance: increment(refundAmt)
+                        });
                     }
-                    await updateDoc(jobRef, payload);
                 }
-            }
-
-            Swal.fire("অনুমোদিত", "প্রুফ অনুমোদন করা হয়েছে এবং ব্যালেন্স যোগ হয়েছে।", "success");
-        };
-
-        window.rejectProof = async (subId) => {
-            await updateDoc(doc(db, "job_completions", subId), {
-                status: "rejected"
-            });
-            Swal.fire("বাতিল", "প্রুফটি রিজেক্ট করা হয়েছে।", "info");
-        };
-
-        window.approveJob = async (jobId) => {
-            await updateDoc(doc(db, "jobs", jobId), { status: "active" });
-            Swal.fire("সফল", "জবটি লাইভ করা হয়েছে।", "success");
-        };
-
-        window.rejectJob = async (jobId, ownerUid, refundAmount) => {
-            await updateDoc(doc(db, "jobs", jobId), { status: "rejected" });
-            if (ownerUid && refundAmount > 0) {
-                await updateDoc(doc(db, "users", ownerUid), { balance: increment(refundAmount) });
-            }
-            Swal.fire("বাতিল করা হয়েছে", "জবটি রিজেক্ট করা হয়েছে এবং প্রয়োজনীয় ব্যালেন্স ফেরত দেওয়া হয়েছে।", "info");
-        };
-
-        window.approveDeposit = async (depId, userUid, amount) => {
-            await updateDoc(doc(db, "deposits", depId), { status: "approved" });
-            if (userUid && amount > 0) {
-                await updateDoc(doc(db, "users", userUid), {
-                    balance: increment(amount),
-                    isActive: true
+                await updateDoc(jobRef, {
+                    status: "rejected",
+                    reviewedAt: serverTimestamp()
                 });
+                Swal.fire("বাতিল ও রিফান্ড", "জব বাতিল করে ব্যালেন্স ফেরত দেওয়া হয়েছে।", "info");
+            } catch (e) {
+                Swal.fire("Error", "জব বাতিল করতে সমস্যা হয়েছে।", "error");
             }
-            Swal.fire("সফল", "ডিপোজিট অনুমোদিত হয়েছে।", "success");
         };
 
-        window.rejectDeposit = async (depId) => {
-            await updateDoc(doc(db, "deposits", depId), { status: "rejected" });
-            Swal.fire("বাতিল", "ডিপোজিট রিকোয়েস্ট বাতিল করা হয়েছে।", "info");
-        };
+        window.approveDeposit = async function (depId) {
+            try {
+                const depRef = doc(db, "deposits", depId);
+                const depSnap = await getDoc(depRef);
+                if (!depSnap.exists()) return;
+                const dData = depSnap.data();
+                if (dData.status === "approved") return;
 
-        window.approveWithdraw = async (wdId) => {
-            await updateDoc(doc(db, "withdraws", wdId), { status: "approved" });
-            Swal.fire("সফল", "উইথড্র রিকোয়েস্ট অনুমোদিত হয়েছে।", "success");
-        };
-
-        window.rejectWithdraw = async (wdId, userUid, amount) => {
-            await updateDoc(doc(db, "withdraws", wdId), { status: "rejected" });
-            if (userUid && amount > 0) {
-                await updateDoc(doc(db, "users", userUid), { balance: increment(amount) });
+                const amt = Number(dData.amount) || 0;
+                if (dData.uid && amt > 0) {
+                    await updateDoc(doc(db, "users", dData.uid), {
+                        balance: increment(amt),
+                        isActive: true
+                    });
+                }
+                await updateDoc(depRef, {
+                    status: "approved",
+                    reviewedAt: serverTimestamp()
+                });
+                Swal.fire("অনুমোদিত", `৳${amt.toFixed(2)} ডিপোজিট ব্যালেন্সে যোগ হয়েছে।`, "success");
+            } catch (e) {
+                Swal.fire("Error", "ডিপোজিট অনুমোদন করতে সমস্যা হয়েছে।", "error");
             }
-            Swal.fire("বাতিল", "উইথড্র বাতিল করে ব্যালেন্স ফেরত দেওয়া হয়েছে।", "info");
         };
 
-        window.addUserBalance = async (userUid) => {
-            const { value: amountStr } = await Swal.fire({
-                title: "ব্যালেন্স যোগ করুন",
+        window.rejectDeposit = async function (depId) {
+            try {
+                await updateDoc(doc(db, "deposits", depId), {
+                    status: "rejected",
+                    reviewedAt: serverTimestamp()
+                });
+                Swal.fire("বাতিল", "ডিপোজিট রিকোয়েস্ট বাতিল করা হয়েছে।", "info");
+            } catch (e) {
+                Swal.fire("Error", "বাতিল করতে সমস্যা হয়েছে।", "error");
+            }
+        };
+
+        window.approveWithdraw = async function (wdId) {
+            try {
+                const wdRef = doc(db, "withdraws", wdId);
+                const wdSnap = await getDoc(wdRef);
+                if (!wdSnap.exists()) return;
+                const wData = wdSnap.data();
+                if (wData.status === "approved" || wData.status === "completed") return;
+
+                const amt = Number(wData.amount) || 0;
+                if (wData.uid && amt > 0) {
+                    await updateDoc(doc(db, "users", wData.uid), {
+                        balance: increment(-amt)
+                    });
+                }
+                await updateDoc(wdRef, {
+                    status: "approved",
+                    reviewedAt: serverTimestamp()
+                });
+                Swal.fire("সম্পন্ন", `৳${amt.toFixed(2)} উইথড্র অনুমোদন করা হয়েছে।`, "success");
+            } catch (e) {
+                Swal.fire("Error", "উইথড্র অনুমোদন করতে সমস্যা হয়েছে।", "error");
+            }
+        };
+
+        window.rejectWithdraw = async function (wdId) {
+            try {
+                await updateDoc(doc(db, "withdraws", wdId), {
+                    status: "rejected",
+                    reviewedAt: serverTimestamp()
+                });
+                Swal.fire("বাতিল", "উইথড্র রিকোয়েস্ট বাতিল করা হয়েছে।", "info");
+            } catch (e) {
+                Swal.fire("Error", "বাতিল করতে সমস্যা হয়েছে।", "error");
+            }
+        };
+
+        window.toggleUserBan = async function (uid, currentStatus) {
+            const nextStatus = currentStatus === "banned" ? "active" : "banned";
+            try {
+                await updateDoc(doc(db, "users", uid), { status: nextStatus });
+                Swal.fire("আপডেট হয়েছে", `ইউজার স্ট্যাটাস: ${nextStatus}`, "success");
+            } catch (e) {
+                Swal.fire("Error", "স্ট্যাটাস আপডেট করা যায়নি।", "error");
+            }
+        };
+
+        window.adjustUserBalance = async function (uid) {
+            const { value: deltaRaw } = await Swal.fire({
+                title: "ব্যালেন্স যোগ বা কমান",
                 input: "number",
                 inputAttributes: { step: "0.01" },
+                inputPlaceholder: "যেমন: 10 অথবা -5",
                 showCancelButton: true,
-                confirmButtonText: "যোগ করুন",
-                cancelButtonText: "বাতিল"
+                confirmButtonText: "আপডেট করুন",
+                cancelButtonText: "বাতিল",
+                confirmButtonColor: "#2563eb"
             });
-            const amt = Number(amountStr);
-            if (!amt || amt <= 0) return;
-            await updateDoc(doc(db, "users", userUid), { balance: increment(amt) });
-            Swal.fire("সফল", `৳${amt.toFixed(2)} যোগ করা হয়েছে।`, "success");
+            const delta = Number(deltaRaw);
+            if (!delta || Number.isNaN(delta)) return;
+            try {
+                await updateDoc(doc(db, "users", uid), { balance: increment(delta) });
+                Swal.fire("সফল", "ব্যালেন্স আপডেট হয়েছে।", "success");
+            } catch (e) {
+                Swal.fire("Error", "ব্যালেন্স আপডেট করা যায়নি।", "error");
+            }
         };
 
-        window.toggleBanUser = async (userUid, currentlyBanned) => {
-            await updateDoc(doc(db, "users", userUid), {
-                status: currentlyBanned ? "active" : "banned"
+        window.deleteUserDoc = async function (uid) {
+            const res = await Swal.fire({
+                title: "ইউজার ডিলিট করবেন?",
+                text: "এই ইউজারের ফায়ারস্টোর রেকর্ড মুছে যাবে।",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "ডিলিট",
+                cancelButtonText: "বাতিল",
+                confirmButtonColor: "#dc2626"
             });
-            Swal.fire("সফল", currentlyBanned ? "ইউজার আনব্যান করা হয়েছে।" : "ইউজার ব্যান করা হয়েছে।", "success");
+            if (!res.isConfirmed) return;
+            try {
+                await deleteDoc(doc(db, "users", uid));
+                Swal.fire("মুছে ফেলা হয়েছে", "ইউজার রেকর্ড ডিলিট করা হয়েছে।", "success");
+            } catch (e) {
+                Swal.fire("Error", "ডিলিট করা যায়নি।", "error");
+            }
         };
+
+        function renderUsersList() {
+            const box = document.getElementById("users-admin-list");
+            const search = (document.getElementById("user-search-input")?.value || "").trim().toLowerCase();
+            if (!box) return;
+
+            const users = Array.from(allUsersMap.values()).filter((u) => {
+                if (!search) return true;
+                const name = String(u.name || "").toLowerCase();
+                const email = String(u.email || "").toLowerCase();
+                return name.includes(search) || email.includes(search);
+            });
+
+            if (users.length === 0) {
+                box.innerHTML = `<p class="text-center py-4 text-slate-400">কোনো ইউজার পাওয়া যায়নি।</p>`;
+                return;
+            }
+
+            box.innerHTML = users.map((u) => {
+                const isBanned = u.status === "banned";
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">${u.name || "@user"} <span class="text-[10px] px-2 py-0.5 rounded-full ${isBanned ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${u.status || "active"}</span></p>
+                            <p class="text-[11px] text-slate-500 truncate">${u.email || "-"} • ব্যালেন্স: <b>৳${Number(u.balance || 0).toFixed(2)}</b></p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="window.adjustUserBalance('${u.id}')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white font-bold text-[11px]">ব্যালেন্স</button>
+                            <button type="button" onclick="window.toggleUserBan('${u.id}', '${u.status || "active"}')" class="px-3 py-1.5 rounded-xl ${isBanned ? "bg-emerald-600" : "bg-amber-600"} text-white font-bold text-[11px]">${isBanned ? "Unban" : "Ban"}</button>
+                            <button type="button" onclick="window.deleteUserDoc('${u.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-[11px]"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        document.getElementById("user-search-input")?.addEventListener("input", renderUsersList);
+
+        function startAdminListeners() {
+            onSnapshot(collection(db, "users"), (snap) => {
+                allUsersMap.clear();
+                snap.forEach((d) => allUsersMap.set(d.id, { id: d.id, ...d.data() }));
+                renderUsersList();
+            });
+
+            onSnapshot(collection(db, "jobs"), (snap) => {
+                allJobsMap.clear();
+                const pendingJobs = [];
+                snap.forEach((d) => {
+                    const item = { id: d.id, ...d.data() };
+                    allJobsMap.set(d.id, item);
+                    if (item.status === "pending") pendingJobs.push(item);
+                });
+                const statJobs = document.getElementById("stat-jobs");
+                if (statJobs) statJobs.innerText = String(pendingJobs.length);
+
+                const jobsBox = document.getElementById("jobs-admin-list");
+                if (!jobsBox) return;
+                if (pendingJobs.length === 0) {
+                    jobsBox.innerHTML = `<p class="text-center py-4 text-slate-400">কোনো পেন্ডিং জব নেই।</p>`;
+                    return;
+                }
+                jobsBox.innerHTML = pendingJobs.map((j) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-bold text-slate-800 text-sm">${j.title || "কাজ"}</p>
+                                <p class="text-[11px] text-slate-500">ক্যাটাগরি: ${j.category || "-"} • কর্মী: ${j.workersLimit || 0} • বাজেট: ৳${Number(j.budget || 0).toFixed(2)} • মোট খরচ: ৳${Number(j.totalCost || 0).toFixed(2)}</p>
+                                <p class="text-[11px] text-blue-600 break-all mt-0.5">${j.url || ""}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="window.approveJob('${j.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Approve</button>
+                            <button type="button" onclick="window.rejectJob('${j.id}')" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Reject & Refund</button>
+                        </div>
+                    </div>
+                `).join("");
+            });
+
+            onSnapshot(collection(db, "job_completions"), (snap) => {
+                const pendingProofs = [];
+                snap.forEach((d) => {
+                    const item = { id: d.id, ...d.data() };
+                    if (item.status === "pending") pendingProofs.push(item);
+                });
+                const statProofs = document.getElementById("stat-proofs");
+                if (statProofs) statProofs.innerText = String(pendingProofs.length);
+
+                const proofsBox = document.getElementById("proofs-list");
+                if (!proofsBox) return;
+                if (pendingProofs.length === 0) {
+                    proofsBox.innerHTML = `<p class="text-center py-4 text-slate-400">কোনো পেন্ডিং প্রুফ নেই।</p>`;
+                    return;
+                }
+
+                proofsBox.innerHTML = pendingProofs.map((p) => {
+                    const userObj = allUsersMap.get(p.uid);
+                    const jobObj = allJobsMap.get(p.jobId);
+                    const displayUser = p.userName || userObj?.name || p.email || p.uid;
+                    const displayJob = p.jobTitle || jobObj?.title || p.jobId;
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-slate-800 text-sm">${displayJob}</p>
+                                    <p class="text-[11px] text-slate-600 mt-0.5">ইউজার: <b>${displayUser}</b> • পুরস্কার: <b class="text-emerald-700">৳${Number(p.reward || 0).toFixed(2)}</b></p>
+                                    <p class="text-xs text-slate-700 mt-1 bg-white p-2.5 rounded-xl border border-slate-200/70 break-words">প্রুফ: ${p.proof || "-"}</p>
+                                </div>
+                            </div>
+                            ${p.proofImage ? `
+                                <div>
+                                    <img src="${p.proofImage}" alt="Proof Screenshot" onclick="window.previewScreenshot(this.src, '${String(displayJob).replace(/'/g, "")}')" class="w-44 h-28 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-90 transition">
+                                    <p class="text-[10px] text-slate-400 mt-1">বড় করে দেখতে স্ক্রিনশটে চাপুন</p>
+                                </div>
+                            ` : ""}
+                            <div class="flex gap-2 pt-1">
+                                <button type="button" onclick="window.approveProof('${p.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">Approve</button>
+                                <button type="button" onclick="window.rejectProof('${p.id}')" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            });
+
+            onSnapshot(collection(db, "deposits"), (snap) => {
+                const pendingDeps = [];
+                snap.forEach((d) => {
+                    const item = { id: d.id, ...d.data() };
+                    if (item.status === "pending") pendingDeps.push(item);
+                });
+                const statDeps = document.getElementById("stat-deposits");
+                if (statDeps) statDeps.innerText = String(pendingDeps.length);
+
+                const depBox = document.getElementById("deposits-admin-list");
+                if (!depBox) return;
+                if (pendingDeps.length === 0) {
+                    depBox.innerHTML = `<p class="text-center py-4 text-slate-400">কোনো পেন্ডিং ডিপোজিট নেই।</p>`;
+                    return;
+                }
+                depBox.innerHTML = pendingDeps.map((dep) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <p class="font-bold text-slate-800 text-sm">৳${Number(dep.amount || 0).toFixed(2)} — TrxID: <span class="text-blue-700">${dep.trxId || "-"}</span></p>
+                        <p class="text-[11px] text-slate-500">ইউজার: ${dep.email || dep.uid}</p>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="window.approveDeposit('${dep.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Approve</button>
+                            <button type="button" onclick="window.rejectDeposit('${dep.id}')" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Reject</button>
+                        </div>
+                    </div>
+                `).join("");
+            });
+
+            onSnapshot(collection(db, "withdraws"), (snap) => {
+                const pendingWds = [];
+                snap.forEach((d) => {
+                    const item = { id: d.id, ...d.data() };
+                    if (item.status === "pending") pendingWds.push(item);
+                });
+                const statWds = document.getElementById("stat-withdraws");
+                if (statWds) statWds.innerText = String(pendingWds.length);
+
+                const wdBox = document.getElementById("withdraws-admin-list");
+                if (!wdBox) return;
+                if (pendingWds.length === 0) {
+                    wdBox.innerHTML = `<p class="text-center py-4 text-slate-400">কোনো পেন্ডিং উইথড্র নেই।</p>`;
+                    return;
+                }
+                wdBox.innerHTML = pendingWds.map((wd) => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <p class="font-bold text-slate-800 text-sm">৳${Number(wd.amount || 0).toFixed(2)} — নম্বর: <span class="text-rose-700">${wd.number || "-"}</span></p>
+                        <p class="text-[11px] text-slate-500">ইউজার: ${wd.email || wd.uid}</p>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="window.approveWithdraw('${wd.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">Approve</button>
+                            <button type="button" onclick="window.rejectWithdraw('${wd.id}')" class="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs">Reject</button>
+                        </div>
+                    </div>
+                `).join("");
+            });
+        }
+
+        let listenersStarted = false;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                location.replace("login.html");
+                return;
+            }
+
+            let isAdmin = user.email === ADMIN_EMAIL;
+            if (!isAdmin) {
+                try {
+                    const uSnap = await getDoc(doc(db, "users", user.uid));
+                    if (uSnap.exists() && uSnap.data().role === "admin") {
+                        isAdmin = true;
+                    }
+                } catch (e) {}
+            }
+
+            if (!isAdmin) {
+                await Swal.fire("অ্যাক্সেস সীমাবদ্ধ", "এই অ্যাডমিন প্যানেলটি শুধুমাত্র অ্যাডমিনের জন্য।", "error");
+                location.replace("index.html");
+                return;
+            }
+
+            document.getElementById("admin-email-label").innerText = user.email || "Admin";
+            document.getElementById("admin-main")?.classList.remove("hidden");
+
+            if (!listenersStarted) {
+                listenersStarted = true;
+                startAdminListeners();
+            }
+        });
+
+        window.handleAdminLogout = () => signOut(auth).then(() => location.replace("login.html"));
     </script>
 </body>
 </html>
