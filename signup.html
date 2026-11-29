@@ -81,7 +81,7 @@
     </main>
 
     <script type="module">
-        import { auth, db } from "./firebaseconfig.js";
+        import { auth, db, ADMIN_EMAIL } from "./firebaseconfig.js";
         import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { doc, setDoc, collection, query, where, getDocs, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -142,7 +142,7 @@
                     balance: 0,
                     referralEarnings: 0,
                     isActive: false,
-                    role: "user",
+                    role: email === ADMIN_EMAIL ? "admin" : "user",
                     status: "active",
                     referCode: newReferCode,
                     referredBy: referrerUid && referrerUid !== cred.user.uid ? referrerUid : null,
