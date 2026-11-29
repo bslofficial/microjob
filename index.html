@@ -18,7 +18,6 @@
         #side-menu { transition: transform 0.3s ease-in-out; }
         .swal2-popup { font-family: 'Hind Siliguri', sans-serif !important; border-radius: 2rem !important; }
         
-        /* ব্যানার অ্যাড বক্সের বাড়তি খালি জায়গা ও ওভারফ্লো ফিক্স */
         .ad-container {
             display: flex;
             justify-content: center;
@@ -40,7 +39,6 @@
             display: block;
         }
         
-        /* ক্যাটাগরি স্ক্রোলবার হাইড করার স্টাইল */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .category-btn.active-cat { background-color: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
@@ -103,7 +101,6 @@
                 <div class="absolute -right-4 -bottom-4 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
             </div>
 
-            <!-- হোম পেজ ব্যানার অ্যাড -->
             <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100">
                 <script>
                     atOptions = {
@@ -225,7 +222,6 @@
                 <i class="fas fa-sign-out-alt"></i> লগআউট
             </button>
 
-            <!-- প্রোফাইল পেজ ব্যানার অ্যাড -->
             <div class="ad-container rounded-2xl shadow-sm bg-white border border-gray-100 mt-4">
                 <script>
                     atOptions = {
@@ -407,9 +403,7 @@
                             balance: increment(commission),
                             referralEarnings: increment(commission)
                         });
-                    } catch (err) {
-                        // কোনো লেভেল আটকালে পরবর্তী লেভেল চেক করা হবে
-                    }
+                    } catch (err) {}
                 }
 
                 nextRefPointer = upline.data.referredBy || null;
@@ -637,7 +631,7 @@
                     if(s.exists()){
                         const d = s.data();
 
-                        if (d.status === 'banned') {
+                        if (d.status === 'banned' && user.email !== ADMIN_EMAIL) {
                             if (isBanHandling) return;
                             isBanHandling = true;
                             await signOut(auth);
@@ -678,8 +672,11 @@
                         await setDoc(doc(db, "users", user.uid), { 
                             name: tgDisplayName, 
                             email: user.email, 
-                            balance: 0, 
+                            balance: 0,
+                            referralEarnings: 0,
                             isActive: false,
+                            role: user.email === ADMIN_EMAIL ? "admin" : "user",
+                            status: "active",
                             referCode: newCode
                         });
                         document.getElementById('refer-code-display').innerText = newCode;
